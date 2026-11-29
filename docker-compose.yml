@@ -139,20 +139,6 @@ services:
     networks:
       - proxy
 
-  server:
-    profiles: [monitoring]
-    image: ghcr.io/argarian-group/kymber-server:latest
-    restart: unless-stopped
-    environment:
-      KYMBER_API_URL: http://backend:8080
-      KYMBER_SERVER_TOKEN_FILE: /run/kymber-secrets/server-token
-    volumes:
-      - kymber_secrets:/run/kymber-secrets:ro
-    networks:
-      - proxy
-    depends_on:
-      - backend
-
 volumes:
   mariadb_data:
   kymber_secrets:

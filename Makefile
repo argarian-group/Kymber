@@ -1,4 +1,4 @@
-.PHONY: build build-server build-cli run backend dev dev-run server server-run frontend db init check-user up local-secrets docker-build docker-up docker-agent docker-down build-worker
+.PHONY: build build-server build-cli run backend dev dev-run server server-run frontend db init check-user up local-secrets docker-build docker-up docker-down build-worker
 
 API_PORT := $(or $(shell sed -n 's/^SERVER_PORT=//p' .env 2>/dev/null),8080)
 GIT_VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || printf dev)
@@ -68,9 +68,6 @@ docker-build:
 
 docker-up: init
 	docker compose up --build -d
-
-docker-agent:
-	docker compose up --build -d server
 
 docker-down:
 	docker compose down

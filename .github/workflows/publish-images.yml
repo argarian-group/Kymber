@@ -28,13 +28,6 @@ jobs:
             type=ref,event=tag
             type=raw,value=latest
       - uses: docker/metadata-action@v5
-        id: server-meta
-        with:
-          images: ghcr.io/argarian-group/kymber-server
-          tags: |
-            type=ref,event=tag
-            type=raw,value=latest
-      - uses: docker/metadata-action@v5
         id: frontend-meta
         with:
           images: ghcr.io/argarian-group/kymber-frontend
@@ -50,14 +43,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: apps/backend/Dockerfile
-          target: server
-          push: true
-          tags: ${{ steps.server-meta.outputs.tags }}
-          labels: ${{ steps.server-meta.outputs.labels }}
       - uses: docker/build-push-action@v6
         with:
           context: .
