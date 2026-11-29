@@ -281,23 +281,8 @@ func (h *Handler) composeSSHCommand(ctx context.Context, service databaseService
 			}
 		}
 		if service.Domain != "" {
-			name := "kymber-" + service.ID
-			rule := domainHostRule(parseServiceRoutes(service.Domain, 0))
-			labels := []string{
-				"traefik.enable=true",
-				"traefik.docker.network=kymber",
-				"traefik.http.routers." + name + "-http.rule=" + rule,
-				"traefik.http.routers." + name + "-http.entrypoints=web",
-				"traefik.http.routers." + name + "-http.middlewares=" + name + "-https",
-				"traefik.http.routers." + name + "-http.service=" + name,
-				"traefik.http.middlewares." + name + "-https.redirectscheme.scheme=https",
-				"traefik.http.routers." + name + ".rule=" + rule,
-				"traefik.http.routers." + name + ".entrypoints=websecure",
-				"traefik.http.routers." + name + ".tls.certresolver=letsencrypt",
-				"traefik.http.routers." + name + ".service=" + name,
-			}
 			override.WriteString("    labels:\n")
-			for _, label := range labels {
+			for _, label := range composeRouteLabels(service.ID, service.Domain) {
 				fmt.Fprintf(&override, "      - %s\n", strconv.Quote(label))
 			}
 		}
@@ -321,6 +306,23 @@ func (h *Handler) composeSSHCommand(ctx context.Context, service databaseService
 		return "set -eu; path=$(mktemp /tmp/kymber-compose-check-XXXXXX.yaml); trap 'rm -f \"$path\"' EXIT; printf %s " + shellQuote(base64.StdEncoding.EncodeToString([]byte(file))) + " | base64 -d > \"$path\"; docker compose -f \"$path\" config --quiet", nil
 	default:
 		return "", fmt.Errorf("unsupported compose action")
+	}
+}
+
+// Routers name no service: Traefik then uses the one service it derives from the container's exposed port.
+func composeRouteLabels(serviceID, domain string) []string {
+	name := "kymber-" + serviceID
+	rule := domainHostRule(parseServiceRoutes(domain, 0))
+	return []string{
+		"traefik.enable=true",
+		"traefik.docker.network=kymber",
+		"traefik.http.routers." + name + "-http.rule=" + rule,
+		"traefik.http.routers." + name + "-http.entrypoints=web",
+		"traefik.http.routers." + name + "-http.middlewares=" + name + "-https",
+		"traefik.http.middlewares." + name + "-https.redirectscheme.scheme=https",
+		"traefik.http.routers." + name + ".rule=" + rule,
+		"traefik.http.routers." + name + ".entrypoints=websecure",
+		"traefik.http.routers." + name + ".tls.certresolver=letsencrypt",
 	}
 }
 
