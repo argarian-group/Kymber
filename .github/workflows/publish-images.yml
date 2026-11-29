@@ -38,6 +38,7 @@ jobs:
         with:
           context: .
           file: apps/backend/Dockerfile
+          build-args: VERSION=${{ github.ref_name }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

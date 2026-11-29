@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router";
 import { NavGroup, rowClass } from "@/components/layout/NavGroup";
 import { SidebarProfile } from "@/components/layout/SidebarProfile";
 import { SidebarResizer, sidebarWidth } from "@/components/layout/SidebarResizer";
+import { UpdateNotice } from "@/components/layout/UpdateNotice";
 import { organizationItems, workspaceItems } from "@/components/layout/navItems";
 import { useCurrentUser } from "@/features/auth/AuthContext";
 import { useProjects } from "@/features/projects/ProjectsContext";
@@ -57,6 +58,7 @@ export function Sidebar({ width, unread, onResize }: { width: number; unread: nu
         <NavGroup title={t("Organization")} items={organizationItems(user.is_root)} compact={compact} />
       </nav>
 
+      <UpdateNotice compact={compact} />
       <SidebarProfile compact={compact} />
     </aside>
   );
