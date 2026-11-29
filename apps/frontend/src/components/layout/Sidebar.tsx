@@ -42,12 +42,12 @@ export function Sidebar({ width, unread, onResize }: { width: number; unread: nu
               {projects.map((project) => (
                 <li key={project.id}>
                   <NavLink
-                    className={({ isActive }) => `${rowClass} min-h-8 ${compact ? "justify-center px-0" : ""} text-meta hover:bg-white/5 hover:text-ink ${isActive ? "bg-white/8 text-ink" : "text-ink-soft"}`}
+                    className={({ isActive }) => `${rowClass} h-8 w-full min-w-0 ${compact ? "justify-center px-0" : ""} text-meta font-medium leading-5 hover:bg-white/5 hover:text-ink ${isActive ? "bg-white/8 text-ink" : "text-ink-soft"}`}
                     to={`/projects/${project.id}`}
                     title={compact ? project.name : undefined}
                   >
                     <ProjectMark project={project} size="xs" />
-                    <span className={compact ? "sr-only" : "min-w-0 truncate"}>{project.name}</span>
+                    <span className={compact ? "sr-only" : "min-w-0 flex-1 truncate leading-5"}>{project.name}</span>
                   </NavLink>
                 </li>
               ))}

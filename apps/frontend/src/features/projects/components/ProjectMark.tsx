@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Project } from "@/features/projects/ProjectsContext";
 
-const sizes = { xs: "size-6 text-xs", sm: "size-8 text-sm", md: "size-11 text-lg" };
+const sizes = { xs: "size-6 shrink-0 text-xs", sm: "size-8 shrink-0 text-sm", md: "size-11 shrink-0 text-lg" };
 
 export function ProjectMark({ project, size = "md" }: { project: Project; size?: keyof typeof sizes }) {
   const src = project.logo_version ? `/api/workspaces/${project.workspace_id}/projects/${project.id}/logo?v=${project.logo_version}` : null;
