@@ -65,7 +65,7 @@ services:
       - data
 
   backend:
-    image: ghcr.io/argarian-group/kymber:latest
+    image: ghcr.io/argarian-group/kymber-server:latest
     ports:
       - "127.0.0.1:${KYMBER_BUILD_API_PORT:-8081}:8080"
     restart: unless-stopped
