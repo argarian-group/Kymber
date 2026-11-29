@@ -1,8 +1,8 @@
-import logo from "@assets/logo.svg";
 import { Link, NavLink } from "react-router";
 import { NavGroup, rowClass } from "@/components/layout/NavGroup";
 import { SidebarProfile } from "@/components/layout/SidebarProfile";
 import { SidebarResizer, sidebarWidth } from "@/components/layout/SidebarResizer";
+import { AccentLogo } from "@/components/layout/AccentLogo";
 import { UpdateNotice } from "@/components/layout/UpdateNotice";
 import { organizationItems, workspaceItems } from "@/components/layout/navItems";
 import { useCurrentUser } from "@/features/auth/AuthContext";
@@ -22,7 +22,7 @@ export function Sidebar({ width, unread, onResize }: { width: number; unread: nu
       <SidebarResizer width={width} onChange={onResize} />
       <div className="flex h-14 flex-none items-center justify-center">
         <Link className="focus-ring flex items-center gap-2 rounded-sm font-display text-base font-semibold tracking-[-0.01em]" to="/" aria-label={t("Kymber overview")}>
-          <img className={compact ? "size-9 flex-none" : "-mx-2 -my-2 size-10 -translate-y-px"} src={logo} alt="" width="40" height="40" />
+          <AccentLogo className={compact ? "size-9 flex-none" : "-mx-2 -my-2 size-10 -translate-y-px"} />
           {!compact && <span>Kymber</span>}
         </Link>
       </div>

@@ -14,7 +14,8 @@ export function AppearanceSettings() {
     saveAppearance(merged);
   }
 
-  const isDefault = appearance.theme === defaultAppearance.theme && appearance.accent === defaultAppearance.accent && appearance.density === defaultAppearance.density;
+  const isDefault = (Object.keys(defaultAppearance) as (keyof Appearance)[]).every((key) => appearance[key] === defaultAppearance[key]);
+  const customSelected = appearance.accent === "custom";
 
   return (
     <>
@@ -87,6 +88,23 @@ export function AppearanceSettings() {
               </label>
             );
           })}
+          <label className="flex w-14 cursor-pointer flex-col items-center gap-1.5 text-xs font-medium">
+            <span
+              className={`relative flex size-9 items-center justify-center rounded-full text-on-accent ring-2 ring-offset-2 ring-offset-raised transition-shadow duration-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink ${customSelected ? "ring-ink" : "ring-transparent"}`}
+              style={{ background: customSelected ? appearance.customAccent : "conic-gradient(#f28fb0, #f2c14e, #47cbb7, #5cc4f2, #b49cf7, #f28fb0)" }}
+            >
+              <input
+                className="absolute inset-0 cursor-pointer opacity-0"
+                type="color"
+                aria-label={t("Custom")}
+                value={appearance.customAccent}
+                onClick={() => update({ accent: "custom" })}
+                onChange={(event) => update({ accent: "custom", customAccent: event.target.value })}
+              />
+              {customSelected && <Check aria-hidden="true" size={16} />}
+            </span>
+            <span className={customSelected ? "text-ink" : "text-ink-soft"}>{t("Custom")}</span>
+          </label>
         </fieldset>
       </SettingsSection>
 

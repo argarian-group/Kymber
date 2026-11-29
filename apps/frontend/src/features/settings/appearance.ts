@@ -21,11 +21,14 @@ export const densities = [
 
 export type Appearance = {
   theme: (typeof themes)[number]["id"];
-  accent: (typeof accents)[number]["id"];
+  accent: (typeof accents)[number]["id"] | "custom";
+  customAccent: string;
   density: (typeof densities)[number]["id"];
 };
 
-export const defaultAppearance: Appearance = { theme: "graphite", accent: "seafoam", density: "comfortable" };
+export const defaultAppearance: Appearance = { theme: "graphite", accent: "seafoam", customAccent: "#47cbb7", density: "comfortable" };
+
+const hexColor = /^#[0-9a-f]{6}$/i;
 
 const storageKey = "kymber.appearance";
 
@@ -34,7 +37,8 @@ export function readAppearance(): Appearance {
     const stored = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
     return {
       theme: themes.find(({ id }) => id === stored?.theme)?.id ?? defaultAppearance.theme,
-      accent: accents.find(({ id }) => id === stored?.accent)?.id ?? defaultAppearance.accent,
+      accent: stored?.accent === "custom" ? "custom" : (accents.find(({ id }) => id === stored?.accent)?.id ?? defaultAppearance.accent),
+      customAccent: hexColor.test(stored?.customAccent) ? stored.customAccent : defaultAppearance.customAccent,
       density: densities.find(({ id }) => id === stored?.density)?.id ?? defaultAppearance.density,
     };
   } catch {
@@ -47,6 +51,14 @@ export function applyAppearance(appearance: Appearance) {
   root.dataset.theme = appearance.theme;
   root.dataset.accent = appearance.accent;
   root.dataset.density = appearance.density;
+  for (const name of ["--color-seafoam", "--color-jade", "--color-pine", "--color-on-accent"]) root.style.removeProperty(name);
+  if (appearance.accent === "custom") {
+    const color = appearance.customAccent;
+    root.style.setProperty("--color-seafoam", color);
+    root.style.setProperty("--color-jade", `color-mix(in oklab, ${color} 82%, black)`);
+    root.style.setProperty("--color-pine", `color-mix(in oklab, ${color} 62%, black)`);
+    if (luminance(color) < 0.18) root.style.setProperty("--color-on-accent", "#ffffff");
+  }
   const canvas = themes.find(({ id }) => id === appearance.theme)?.canvas;
   if (canvas) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", canvas);
 }
@@ -58,4 +70,12 @@ export function saveAppearance(appearance: Appearance) {
   } catch {
     return;
   }
+}
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const channel = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
