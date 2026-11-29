@@ -1,10 +1,10 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, type SyntheticEvent, useEffect, useRef } from "react";
 
 type ModalProps = {
   label: string;
   className: string;
   onClose: () => void;
-  onCancel?: () => void;
+  onCancel?: (event: SyntheticEvent<HTMLDialogElement>) => void;
   children: ReactNode;
 };
 

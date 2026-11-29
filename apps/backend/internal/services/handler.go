@@ -40,6 +40,8 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 		{"GET /api/settings/platform-backups/{backupID}/download", h.downloadPlatformBackup},
 		{"DELETE /api/settings/platform-backups/{backupID}", h.deletePlatformBackup},
 		{"POST /api/settings/encryption-key", h.exportEncryptionKey},
+		{"POST /api/settings/update", h.startPlatformUpdate},
+		{"GET /api/settings/update/log", h.platformUpdateLog},
 		{"POST /api/settings/platform-backups/upload", h.uploadPlatformBackup},
 		{"POST /api/settings/platform-backups/{backupID}/restore", h.restorePlatformBackup},
 		{"POST /api/workspaces/{workspaceID}/projects/{projectID}/git-build-drafts", h.createGitBuildDraft},
