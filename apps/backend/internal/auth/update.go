@@ -53,10 +53,10 @@ func newerVersion(current, candidate string) bool {
 	return false
 }
 
-func latestVersion(r *http.Request) string {
+func latestVersion(r *http.Request, refresh bool) string {
 	updateMu.Lock()
 	defer updateMu.Unlock()
-	if time.Since(latestChecked) < 6*time.Hour {
+	if !refresh && time.Since(latestChecked) < 6*time.Hour {
 		return latestTag
 	}
 	request, err := http.NewRequestWithContext(r.Context(), http.MethodGet, tagsURL, nil)
@@ -96,6 +96,6 @@ func (h *Handler) getUpdate(w http.ResponseWriter, r *http.Request) {
 	if !h.panelRoot(w, r) {
 		return
 	}
-	latest := latestVersion(r)
+	latest := latestVersion(r, r.URL.Query().Get("refresh") == "true")
 	writeJSON(w, http.StatusOK, map[string]any{"current": Version, "latest": latest, "update_available": newerVersion(Version, latest)})
 }

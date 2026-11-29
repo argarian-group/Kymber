@@ -1,10 +1,13 @@
 .PHONY: build build-server build-cli run backend dev dev-run server server-run frontend db init check-user up local-secrets docker-build docker-up docker-agent docker-down build-worker
 
 API_PORT := $(or $(shell sed -n 's/^SERVER_PORT=//p' .env 2>/dev/null),8080)
+GIT_VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || printf dev)
+VERSION_FLAGS = -ldflags="-X kymber/backend/internal/auth.Version=$(GIT_VERSION)"
 
 PNPM ?= $(shell command -v pnpm 2>/dev/null || { test -x "$$HOME/.bun/bin/pnpm" && printf '%s/.bun/bin/pnpm' "$$HOME"; })
 
 DEV_ENV = SERVICE_ENCRYPTION_KEY_FILE=$(CURDIR)/.local/service-encryption-key \
+	KYMBER_VERSION=$(GIT_VERSION) \
 	KYMBER_LOCAL_SSH_PRIVATE_KEY_FILE=$(CURDIR)/.local/kymber-local-ssh \
 	KYMBER_LOCAL_SSH_HOST_KEY_FILE=/etc/ssh/ssh_host_ed25519_key.pub \
 	KYMBER_LOCAL_SSH_HOST=127.0.0.1 \
@@ -14,7 +17,7 @@ DEV_ENV = SERVICE_ENCRYPTION_KEY_FILE=$(CURDIR)/.local/service-encryption-key \
 	KYMBER_PROMETHEUS_URL=http://127.0.0.1:9090
 
 build:
-	cd apps/backend && go build -o build/api ./cmd/api
+	cd apps/backend && go build $(VERSION_FLAGS) -o build/api ./cmd/api
 
 build-server:
 	cd apps/backend && go build -o build/kymber-server ./cmd/server
@@ -25,7 +28,7 @@ build-cli:
 run: backend
 
 backend: init
-	cd apps/backend && env $(DEV_ENV) go run ./cmd/api
+	cd apps/backend && env $(DEV_ENV) go run $(VERSION_FLAGS) ./cmd/api
 
 dev: init
 	$(MAKE) dev-run
