@@ -16,6 +16,7 @@ graphify-out/
 .codex/
 .cursor/
 .continue/
+docs/superpowers/
 
 # Tests stay local
 *_test.go
