@@ -141,7 +141,7 @@ services:
 
   server:
     profiles: [monitoring]
-    image: ghcr.io/argarian-group/kymber:latest
+    image: ghcr.io/argarian-group/kymber-server:latest
     restart: unless-stopped
     environment:
       KYMBER_API_URL: http://backend:8080
