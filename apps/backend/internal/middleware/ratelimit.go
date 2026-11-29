@@ -60,6 +60,10 @@ func sensitivePolicy(r *http.Request) (policy, bool) {
 		return policy{name: "onboarding", burst: 3, period: time.Minute}, true
 	case r.Method == http.MethodPost && r.URL.Path == "/api/auth/login":
 		return policy{name: "login", burst: 5, period: time.Minute}, true
+	case r.Method == http.MethodPost && (r.URL.Path == "/api/auth/passkeys/begin" || r.URL.Path == "/api/auth/passkeys/finish"):
+		return policy{name: "passkey-login", burst: 5, period: time.Minute}, true
+	case r.Method == http.MethodPost && (r.URL.Path == "/api/account/passkeys/begin" || r.URL.Path == "/api/account/passkeys/finish"):
+		return policy{name: "passkey-register", burst: 5, period: time.Minute}, true
 	case r.Method == http.MethodPost && (r.URL.Path == "/api/auth/register" || r.URL.Path == "/api/invitations/accept"):
 		return policy{name: "account-create", burst: 5, period: time.Minute}, true
 	case r.Method == http.MethodPut && (r.URL.Path == "/api/account/password" || r.URL.Path == "/api/account/profile"):

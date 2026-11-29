@@ -52,5 +52,6 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/settings/panel-domain", h.getPanelDomain)
 	mux.HandleFunc("PUT /api/settings/panel-domain", h.setPanelDomain)
 	mux.HandleFunc("GET /api/settings/panel-domain/dns", h.checkPanelDomainDNS)
+	h.registerPasskeyRoutes(mux)
 	mux.HandleFunc("GET /internal/traefik/panel-domain", h.panelTraefikConfig)
 }
