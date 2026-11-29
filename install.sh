@@ -4,7 +4,7 @@ set -euo pipefail
 install_dir="${KYMBER_INSTALL_DIR:-/opt/kymber}"
 logfile=$(mktemp /tmp/kymber-install.XXXXXX)
 step_number=0
-total_steps=9
+total_steps=10
 spinner=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏')
 green=''
 red=''
