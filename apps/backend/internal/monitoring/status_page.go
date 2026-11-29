@@ -16,6 +16,11 @@ type publicApp struct {
 	Status string `json:"status"`
 }
 
+type publicEnvironment struct {
+	Name string      `json:"name"`
+	Apps []publicApp `json:"apps"`
+}
+
 // publicStatus maps an app's state to what a status page shows: operational, degraded, down or deploying.
 func publicStatus(status string, alerting bool) string {
 	switch {
@@ -58,29 +63,35 @@ func (h *Handler) statusPage(w http.ResponseWriter, r *http.Request) {
 	} else {
 		logger.Warn("status page could not read alerts: %v", err)
 	}
-	rows, err := h.db.QueryContext(r.Context(), `SELECT id, name, status, COALESCE(server_id, '') FROM database_services
-		WHERE project_id = ? AND preview_of IS NULL AND status IN ('running', 'failed', 'queued', 'deploying') ORDER BY category, name`, projectID)
+	rows, err := h.db.QueryContext(r.Context(), `SELECT d.id, d.name, d.status, COALESCE(d.server_id, ''), COALESCE(e.name, '') FROM database_services d
+		LEFT JOIN project_environments e ON e.id = d.environment_id
+		WHERE d.project_id = ? AND d.preview_of IS NULL AND d.status IN ('running', 'failed', 'queued', 'deploying') AND NOT COALESCE(e.status_page_hidden, FALSE)
+		ORDER BY e.name IS NULL, e.created_at, e.id, d.category, d.name`, projectID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "could not read status page")
 		return
 	}
 	defer rows.Close()
-	apps := make([]publicApp, 0)
+	environments := make([]publicEnvironment, 0)
 	for rows.Next() {
-		var id, appName, status, serverID string
-		if err := rows.Scan(&id, &appName, &status, &serverID); err != nil {
+		var id, appName, status, serverID, environment string
+		if err := rows.Scan(&id, &appName, &status, &serverID, &environment); err != nil {
 			writeError(w, http.StatusInternalServerError, "could not read status page")
 			return
 		}
 		if alerting["server:"+serverID] {
 			status = "failed"
 		}
-		apps = append(apps, publicApp{Name: appName, Status: publicStatus(status, alerting[id])})
+		if len(environments) == 0 || environments[len(environments)-1].Name != environment {
+			environments = append(environments, publicEnvironment{Name: environment})
+		}
+		group := &environments[len(environments)-1]
+		group.Apps = append(group.Apps, publicApp{Name: appName, Status: publicStatus(status, alerting[id])})
 	}
 	if err := rows.Err(); err != nil {
 		writeError(w, http.StatusInternalServerError, "could not read status page")
 		return
 	}
 	w.Header().Set("Cache-Control", "public, max-age=30")
-	writeJSON(w, http.StatusOK, map[string]any{"name": name, "apps": apps})
+	writeJSON(w, http.StatusOK, map[string]any{"name": name, "environments": environments})
 }

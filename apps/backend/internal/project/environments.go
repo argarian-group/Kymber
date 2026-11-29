@@ -14,8 +14,9 @@ import (
 )
 
 type projectEnvironment struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID               string `json:"id"`
+	Name             string `json:"name"`
+	StatusPageHidden bool   `json:"status_page_hidden"`
 }
 
 func environmentName(raw string) string {
@@ -31,7 +32,7 @@ func (h *Handler) listEnvironments(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	rows, err := h.db.QueryContext(r.Context(), "SELECT id, name FROM project_environments WHERE project_id = ? ORDER BY created_at, id", projectID)
+	rows, err := h.db.QueryContext(r.Context(), "SELECT id, name, status_page_hidden FROM project_environments WHERE project_id = ? ORDER BY created_at, id", projectID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "could not list environments")
 		return
@@ -40,7 +41,7 @@ func (h *Handler) listEnvironments(w http.ResponseWriter, r *http.Request) {
 	environments := make([]projectEnvironment, 0)
 	for rows.Next() {
 		var environment projectEnvironment
-		if err := rows.Scan(&environment.ID, &environment.Name); err != nil {
+		if err := rows.Scan(&environment.ID, &environment.Name, &environment.StatusPageHidden); err != nil {
 			writeError(w, http.StatusInternalServerError, "could not read environments")
 			return
 		}
@@ -176,6 +177,33 @@ func cloneEnvironmentApps(ctx context.Context, tx *sql.Tx, projectID, sourceID, 
 		}
 	}
 	return nil
+}
+
+func (h *Handler) setEnvironmentStatusPage(w http.ResponseWriter, r *http.Request) {
+	_, projectID, ok := h.authorizeProjectAccess(w, r, permissions.ProjectsManage)
+	if !ok {
+		return
+	}
+	id, ok := pathID(w, r, "environmentID")
+	if !ok {
+		return
+	}
+	var input struct {
+		Hidden bool `json:"hidden"`
+	}
+	if !decodeJSON(w, r, &input) {
+		return
+	}
+	var found string
+	if err := h.db.QueryRowContext(r.Context(), "SELECT id FROM project_environments WHERE id = ? AND project_id = ?", id, projectID).Scan(&found); err != nil {
+		writeError(w, http.StatusNotFound, "environment not found")
+		return
+	}
+	if _, err := h.db.ExecContext(r.Context(), "UPDATE project_environments SET status_page_hidden = ? WHERE id = ?", input.Hidden, id); err != nil {
+		writeError(w, http.StatusInternalServerError, "could not update environment")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *Handler) deleteEnvironment(w http.ResponseWriter, r *http.Request) {

@@ -5,6 +5,7 @@ import { api, errorMessage } from "@/lib/api";
 import { t } from "@/lib/i18n";
 
 type PublicApp = { name: string; status: "operational" | "degraded" | "down" | "deploying" };
+type PublicStatus = { name: string; environments: { name: string; apps: PublicApp[] }[] };
 
 const states = {
   operational: { label: t("Operational"), icon: CheckCircle2, tone: "text-ok" },
@@ -14,12 +15,12 @@ const states = {
 };
 
 export function PublicStatusPage({ token }: { token: string }) {
-  const [page, setPage] = useState<{ name: string; apps: PublicApp[] } | null>(null);
+  const [page, setPage] = useState<PublicStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    const load = () => api<{ name: string; apps: PublicApp[] }>(`/public/status/${token}`)
+    const load = () => api<PublicStatus>(`/public/status/${token}`)
       .then((response) => { if (active) { setPage(response); setError(null); } })
       .catch((failure) => { if (active) setError(errorMessage(failure)); });
     void load();
@@ -31,8 +32,9 @@ export function PublicStatusPage({ token }: { token: string }) {
     if (page) document.title = t("{name} status", { name: page.name });
   }, [page]);
 
-  const problems = page?.apps.filter((app) => app.status === "down" || app.status === "degraded").length ?? 0;
-  const anyDown = page?.apps.some((app) => app.status === "down");
+  const apps = page?.environments.flatMap((environment) => environment.apps) ?? [];
+  const problems = apps.filter((app) => app.status === "down" || app.status === "degraded").length;
+  const anyDown = apps.some((app) => app.status === "down");
 
   return (
     <main className="min-h-dvh bg-sunken px-4 py-10">
@@ -47,21 +49,28 @@ export function PublicStatusPage({ token }: { token: string }) {
                 {problems === 0 ? t("All systems operational") : anyDown ? t("Some systems are down") : t("Some systems are degraded")}
               </p>
             </header>
-            <ul className="divide-y divide-line rounded-panel bg-raised">
-              {page.apps.length === 0 && <li className="p-4 text-ink-soft">{t("No apps are published yet.")}</li>}
-              {page.apps.map((app) => {
-                const state = states[app.status];
-                return (
-                  <li className="flex items-center justify-between gap-4 p-4" key={app.name}>
-                    <span className="min-w-0 font-medium wrap-break-word">{app.name}</span>
-                    <span className={`flex flex-none items-center gap-1.5 text-meta ${state.tone}`}>
-                      <state.icon aria-hidden="true" size={16} />
-                      {state.label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            {apps.length === 0 && <p className="rounded-panel bg-raised p-4 text-ink-soft">{t("No apps are published yet.")}</p>}
+            {page.environments.map((environment) => (
+              <section className="grid gap-2" key={environment.name}>
+                {page.environments.length > 1 && (
+                  <h2 className="text-meta font-medium uppercase tracking-wide text-ink-soft wrap-break-word">{environment.name || t("Other apps")}</h2>
+                )}
+                <ul className="divide-y divide-line rounded-panel bg-raised">
+                  {environment.apps.map((app) => {
+                    const state = states[app.status];
+                    return (
+                      <li className="flex items-center justify-between gap-4 p-4" key={app.name}>
+                        <span className="min-w-0 font-medium wrap-break-word">{app.name}</span>
+                        <span className={`flex flex-none items-center gap-1.5 text-meta ${state.tone}`}>
+                          <state.icon aria-hidden="true" size={16} />
+                          {state.label}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
             {error && <p className="text-meta text-ember" role="alert">{error}</p>}
           </>
         )}
