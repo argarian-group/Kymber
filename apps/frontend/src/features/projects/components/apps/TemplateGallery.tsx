@@ -40,7 +40,7 @@ export function TemplateGallery({ templates, gitBuildsEnabled }: { templates: Da
       {custom && (
         <div className="grid gap-3 sm:grid-cols-2">
           <Link className="row-link flex items-center gap-3 rounded-panel bg-raised p-4" to={`?template=${custom.engine}${suffix}`}>
-            <EngineMark engine={custom.engine} image={custom.image} />
+            <EngineMark engine={custom.engine} image={custom.image} compose />
             <span className="min-w-0 flex-1">
               <span className="block font-display text-base font-semibold">{t("Search Docker Hub")}</span>
               <span className="block truncate text-meta text-ink-soft">{t("Any public image from Docker Hub")}</span>
@@ -48,7 +48,7 @@ export function TemplateGallery({ templates, gitBuildsEnabled }: { templates: Da
             <ChevronRight className="flex-none text-ink-faint" aria-hidden="true" size={16} />
           </Link>
           <Link className="row-link flex items-center gap-3 rounded-panel bg-raised p-4" to={`?template=compose${suffix}`}>
-            <EngineMark engine={custom.engine} image={custom.image} />
+            <EngineMark engine={custom.engine} image={custom.image} compose />
             <span className="min-w-0 flex-1">
               <span className="block font-display text-base font-semibold">{t("Docker Compose stack")}</span>
               <span className="block truncate text-meta text-ink-soft">{t("Run multiple containers as one stack")}</span>

@@ -1,10 +1,7 @@
 import docker from "@assets/engine-docker.svg";
-import mysql from "@assets/engine-mysql.svg";
-import redis from "@assets/engine-redis.svg";
 import { Box } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const brands: Record<string, string> = { docker, mysql, redis };
 const repositoryLogos = new Map<string, Promise<string | undefined>>();
 const logoCachePrefix = "kymber:docker-logo:";
 
@@ -41,17 +38,16 @@ function dockerHubLogo(image?: string) {
   return logo;
 }
 
-export function EngineMark({ engine, logo, image, compose = false, github = false, size = "md" }: { engine: string; logo?: string; image?: string; compose?: boolean; github?: boolean; size?: "md" | "lg" }) {
+export function EngineMark({ logo, image, compose = false, github = false, size = "md" }: { engine: string; logo?: string; image?: string; compose?: boolean; github?: boolean; size?: "md" | "lg" }) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
   const [imageLogo, setImageLogo] = useState<string>();
-  const hubLogo = logo?.includes("/repo-logos/library/redis/") ? redis : logo;
   useEffect(() => {
     let active = true;
     setImageLogo(undefined);
     if (image && !logo) void dockerHubLogo(image)?.then((result) => { if (active) setImageLogo(result); });
     return () => { active = false; };
   }, [image, logo]);
-  const src = hubLogo && hubLogo !== failedLogo ? hubLogo : imageLogo && imageLogo !== failedLogo ? imageLogo : brands[engine];
+  const src = logo && logo !== failedLogo ? logo : imageLogo && imageLogo !== failedLogo ? imageLogo : undefined;
   const box = size === "lg" ? "size-14" : "size-10";
 
   if (compose) return <span className={`flex flex-none items-center justify-center overflow-hidden rounded-panel bg-white/6 ring-1 ring-line ring-inset ${size === "lg" ? "p-2.5" : "p-1.5"} ${box}`} aria-hidden="true"><img className="size-full object-contain" src={docker} alt="" /></span>;
