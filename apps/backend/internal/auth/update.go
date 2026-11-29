@@ -59,7 +59,6 @@ func latestVersion(r *http.Request) string {
 	if time.Since(latestChecked) < 6*time.Hour {
 		return latestTag
 	}
-	latestChecked = time.Now()
 	request, err := http.NewRequestWithContext(r.Context(), http.MethodGet, tagsURL, nil)
 	if err != nil {
 		return latestTag
@@ -74,15 +73,22 @@ func latestVersion(r *http.Request) string {
 	var tags []struct {
 		Name string `json:"name"`
 	}
-	if response.StatusCode != http.StatusOK || json.NewDecoder(response.Body).Decode(&tags) != nil {
+	if response.StatusCode != http.StatusOK {
 		logger.Warn("update check failed: GitHub answered %s", response.Status)
 		return latestTag
 	}
+	if err := json.NewDecoder(response.Body).Decode(&tags); err != nil {
+		logger.Warn("update check failed: could not read GitHub tags: %v", err)
+		return latestTag
+	}
+	latest := ""
 	for _, tag := range tags {
-		if _, ok := parseVersion(tag.Name); ok && (latestTag == "" || newerVersion(latestTag, tag.Name)) {
-			latestTag = tag.Name
+		if _, ok := parseVersion(tag.Name); ok && (latest == "" || newerVersion(latest, tag.Name)) {
+			latest = tag.Name
 		}
 	}
+	latestTag = latest
+	latestChecked = time.Now()
 	return latestTag
 }
 
