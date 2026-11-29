@@ -352,7 +352,6 @@ func (h *Handler) heartbeatGitBuild(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// maxBuildLogBytes bounds the stored log; the worker sends the tail of its log file.
 const maxBuildLogBytes = 256 << 10
 
 func (h *Handler) storeGitBuildLog(w http.ResponseWriter, r *http.Request) {
