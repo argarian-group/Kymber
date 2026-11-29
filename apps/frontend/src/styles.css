@@ -82,6 +82,16 @@
     --color-ink-faint: #9aa1a6;
   }
 
+  :root[data-theme="carbon"] {
+    --color-sunken: #050506;
+    --color-canvas: #0b0c0d;
+    --color-raised: #16181a;
+    --color-line: rgb(255 255 255 / 0.08);
+    --color-line-strong: rgb(255 255 255 / 0.16);
+    --color-ink-soft: #b9bec2;
+    --color-ink-faint: #8f959a;
+  }
+
   :root[data-accent="sky"] {
     --color-seafoam: #5cc4f2;
     --color-jade: #2d9fd4;

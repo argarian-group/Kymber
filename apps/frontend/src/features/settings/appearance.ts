@@ -3,6 +3,7 @@ export const themes = [
   { id: "pine", label: t("Pine"), sunken: "#062621", canvas: "#0a302a", raised: "#114239" },
   { id: "midnight", label: t("Midnight"), sunken: "#0b1424", canvas: "#111c30", raised: "#1a2842" },
   { id: "graphite", label: t("Graphite"), sunken: "#131517", canvas: "#1a1d20", raised: "#25292d" },
+  { id: "carbon", label: t("Carbon"), sunken: "#050506", canvas: "#0b0c0d", raised: "#16181a" },
 ] as const;
 
 export const accents = [

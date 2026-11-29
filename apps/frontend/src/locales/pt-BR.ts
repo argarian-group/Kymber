@@ -252,6 +252,7 @@ export const ptBR = {
   "Bulleted list": "Lista com marcadores",
   "Calendar": "Calendário",
   "Cancel": "Cancelar",
+  "Carbon": "Carvão",
   "Change": "Trocar",
   "Change password": "Alterar senha",
   "Changing it logs you out on your other devices.": "Alterar a senha desconecta você dos outros dispositivos.",
