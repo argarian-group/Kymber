@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FormError } from "@/components/ui/FormError";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Modal } from "@/components/ui/Modal";
 import { LoadError } from "@/components/ui/LoadError";
 import { SettingsSection } from "@/features/settings/components/SettingsSection";
 import { PanelDomainForm } from "@/features/settings/components/PanelDomainForm";
@@ -20,6 +21,11 @@ export function SystemSettings({ usersOnly = false }: { usersOnly?: boolean }) {
   const [creatingUser, setCreatingUser] = useState(false);
   const [form, setForm] = useState({ username: "", email: "", password: "", is_root: false });
   const { signIn, state } = useAuth();
+  const validNewUser = /^[A-Za-z0-9][A-Za-z0-9_-]{2,31}$/.test(form.username.trim())
+    && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
+    && Array.from(form.password).length >= 8
+    && Array.from(form.password).length <= 128
+    && new TextEncoder().encode(form.password).length <= 256;
 
   useLoadEffect(
     () => api<{ registration_enabled: boolean }>("/settings/registration"),
@@ -97,8 +103,8 @@ export function SystemSettings({ usersOnly = false }: { usersOnly?: boolean }) {
           }} onDeleted={(id) => setUsers((current) => current?.filter((item) => item.id !== id) ?? null)} />)}</ul>
         </div>
         <div>
-          {creatingUser && <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onMouseDown={(event) => event.target === event.currentTarget && setCreatingUser(false)}>
-          <form className="w-full max-w-xl rounded-panel border border-line-strong bg-raised p-5 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="create-user-title" onSubmit={(event) => {
+          {creatingUser && <Modal label={t("Create user")} className="create-user-modal max-w-md" onClose={() => setCreatingUser(false)}>
+           <form className="grid" onSubmit={(event) => {
             event.preventDefault();
             run(async () => {
               const response = await api<{ user: User }>("/settings/users", { method: "POST", body: form });
@@ -107,20 +113,20 @@ export function SystemSettings({ usersOnly = false }: { usersOnly?: boolean }) {
               setCreatingUser(false);
             });
           }}>
-            <h2 id="create-user-title" className="mb-4 text-lg font-semibold">{t("Create user")}</h2>
-            <div className="grid gap-3 md:grid-cols-2">
-              <Field label={t("Username")} required minLength={3} maxLength={32} value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} />
+            <h2 className="px-5 pt-5 text-lg font-semibold">{t("Create user")}</h2>
+            <div className="grid gap-4 px-5 pb-5 pt-2">
+              <Field label={t("Username")} required minLength={3} maxLength={32} pattern="[A-Za-z0-9][A-Za-z0-9_-]{2,31}" value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} />
               <Field label={t("Email")} type="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-              <Field label={t("Password")} type="password" required minLength={12} maxLength={256} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
-              <label className="flex items-center gap-2"><input type="checkbox" checked={form.is_root} onChange={(event) => setForm({ ...form, is_root: event.target.checked })} />{t("Root account")}</label>
+              <Field label={t("Password")} type="password" required minLength={8} maxLength={128} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+              <label className="flex cursor-pointer items-center gap-3"><input type="checkbox" checked={form.is_root} onChange={(event) => setForm({ ...form, is_root: event.target.checked })} /><span><span className="block font-medium">{t("Root account")}</span><span className="block text-xs text-ink-soft">{t("It can manage every workspace on this server.")}</span></span></label>
             </div>
-            {error && <div className="mt-3"><FormError message={error} /></div>}
-            <div className="mt-5 flex justify-end gap-2">
+            {error && <div className="px-5 pb-4"><FormError message={error} /></div>}
+            <div className="flex justify-end gap-2 border-t border-line px-5 py-4">
               <button className="btn" type="button" onClick={() => setCreatingUser(false)}>{t("Cancel")}</button>
-              <button className="btn btn-primary" type="submit" disabled={pending}>{t("Create user")}</button>
+              <button className="btn btn-primary" type="submit" disabled={pending || !validNewUser}>{pending ? t("Creating…") : t("Create user")}</button>
             </div>
-          </form>
-          </div>}
+           </form>
+          </Modal>}
         </div>
       </section>
     </>

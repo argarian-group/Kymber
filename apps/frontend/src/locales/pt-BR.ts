@@ -1183,6 +1183,7 @@ export const ptBR = {
   "root": "root",
   "root access required": "acesso root necessário",
   "Root account": "Conta root",
+  "It can manage every workspace on this server.": "Pode gerenciar todos os workspaces deste servidor.",
   "root account required": "conta root necessária",
   "Root password": "Senha root",
   "Rose": "Rosa",

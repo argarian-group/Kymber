@@ -120,6 +120,10 @@
     --spacing: 0.21rem;
   }
 
+  :root[data-density="compact"] .create-user-modal {
+    max-width: 24rem;
+  }
+
   body {
     min-height: 100dvh;
     background: var(--color-canvas);
