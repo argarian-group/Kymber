@@ -1,3 +1,4 @@
+import { SelectField } from "@/components/ui/SelectField";
 import { Server as ServerIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Field } from "@/components/ui/Field";
@@ -34,7 +35,7 @@ export function RegisterServerForm({ onRegistered, onCancel }: { onRegistered: (
         <p className="mt-1 text-meta text-ink-soft">{t("The server runs your apps in Docker. Deploys need it online.")}</p>
       </div>
       <Field label={t("Server name")} required autoFocus maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
-      <label className="grid gap-1 text-meta">{t("Connection type")}<select className="input" value={connectionType} onChange={(event) => setConnectionType(event.target.value as "local" | "ssh")}><option value="local">{t("This machine (local Docker)")}</option><option value="ssh">{t("Remote server (SSH)")}</option></select></label>
+      <label className="grid gap-1 text-meta">{t("Connection type")}<SelectField className="input" value={connectionType} onChange={(event) => setConnectionType(event.target.value as "local" | "ssh")}><option value="local">{t("This machine (local Docker)")}</option><option value="ssh">{t("Remote server (SSH)")}</option></SelectField></label>
       {connectionType === "ssh" && <>
         <Field label={t("SSH host")} required value={host} onChange={(event) => setHost(event.target.value)} />
         <Field label={t("SSH port")} required type="number" min={1} max={65535} value={port} onChange={(event) => setPort(event.target.value)} />

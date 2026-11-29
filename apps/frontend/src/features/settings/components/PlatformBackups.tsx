@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Field } from "@/components/ui/Field";
+import { Modal } from "@/components/ui/Modal";
 import { FormError } from "@/components/ui/FormError";
 import { LoadError } from "@/components/ui/LoadError";
 import { BackupRow, ScheduleForm, UploadBackupButton, type Backup, type BackupSettings } from "@/features/projects/components/apps/Backups";
@@ -14,6 +17,8 @@ export function PlatformBackups() {
   const [data, setData] = useState<{ settings: BackupSettings; backups: Backup[] } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+  const [restoreBackup, setRestoreBackup] = useState<Backup | null>(null);
+  const [recoveryKey, setRecoveryKey] = useState("");
   const { pending, error, run } = useAction();
   const reload = () => setRevision((value) => value + 1);
 
@@ -26,10 +31,9 @@ export function PlatformBackups() {
     return () => window.clearTimeout(timer);
   }, [busy, data]);
 
-  async function restore(backup: Backup) {
-    const key = backup.uploaded ? window.prompt(t("Recovery key of the installation this came from (empty if this one):")) : "";
-    if (key === null) throw new Error(t("Restore cancelled."));
-    await api(`${url}/${backup.id}/restore`, { method: "POST", body: { key } });
+  async function restore() {
+    if (!restoreBackup) return;
+    await api(`${url}/${restoreBackup.id}/restore`, { method: "POST", body: { key: recoveryKey } });
     window.location.reload();
   }
 
@@ -47,7 +51,16 @@ export function PlatformBackups() {
         <p className="text-meta text-ink-soft">{t("Keep the recovery key off this server: backups need it to open secrets.")}</p>
         <FormError message={error} />
       </div>
-      {data.backups.length === 0 ? <p className="p-4 text-meta text-ink-soft">{t("No backups yet.")}</p> : <ul>{data.backups.map((backup) => <BackupRow backup={backup} url={url} restore={() => restore(backup)} onChanged={reload} key={backup.id} />)}</ul>}
+      {data.backups.length === 0 ? <p className="p-4 text-meta text-ink-soft">{t("No backups yet.")}</p> : <ul>{data.backups.map((backup) => <BackupRow backup={backup} url={url} restore={() => { setRecoveryKey(""); setRestoreBackup(backup); return Promise.resolve(); }} onChanged={reload} key={backup.id} />)}</ul>}
+      {restoreBackup && (restoreBackup.uploaded ? <Modal label={t("Restore")} className="max-w-md" onClose={() => setRestoreBackup(null)}>
+        <form className="grid gap-4 p-5" onSubmit={(event) => { event.preventDefault(); void run(restore); }}>
+          <h2 className="text-lg font-semibold">{t("Restore")}</h2>
+          <p className="text-meta text-ink-soft">{t("Restore this backup? Current data is replaced.")}</p>
+          <Field label={t("Recovery key of the installation this came from (empty if this one):")} type="password" autoComplete="off" value={recoveryKey} onChange={(event) => setRecoveryKey(event.target.value)} />
+          <FormError message={error} />
+          <div className="flex justify-end gap-2"><button className="btn" type="button" onClick={() => setRestoreBackup(null)}>{t("Cancel")}</button><button className="btn btn-danger" type="submit" disabled={pending}>{pending ? t("Restoring…") : t("Restore")}</button></div>
+        </form>
+      </Modal> : <ConfirmDialog title={t("Restore")} message={t("Restore this backup? Current data is replaced.")} confirmLabel={t("Restore")} danger onClose={() => setRestoreBackup(null)} onConfirm={restore} />)}
       <div className="border-t border-line">
         <ScheduleForm settings={data.settings} url={url} onSaved={reload} key={`${data.settings.schedule}-${data.settings.keep}`} />
       </div>

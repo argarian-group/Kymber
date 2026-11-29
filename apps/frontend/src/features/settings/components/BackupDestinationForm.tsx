@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Field } from "@/components/ui/Field";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { LoadError } from "@/components/ui/LoadError";
 import { FormFooter } from "@/features/settings/components/FormFooter";
 import { api } from "@/lib/api";
@@ -17,6 +18,7 @@ export function BackupDestinationForm() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [saved, setSaved] = useState<string | null>(null);
+  const [disconnecting, setDisconnecting] = useState(false);
   const { pending, error, run } = useAction();
 
   useLoadEffect(
@@ -61,9 +63,10 @@ export function BackupDestinationForm() {
         <Field label={t("Secret key")} type="password" required={!hasSecret} autoComplete="new-password" placeholder={hasSecret ? t("Unchanged") : ""} value={secretKey} onChange={(event) => setSecretKey(event.target.value)} />
       </div>
       <FormFooter error={error} saved={saved}>
-        {hasSecret && <button className="btn" type="button" disabled={pending} onClick={() => { if (window.confirm(t("Stop sending backups to S3? Copies already in the bucket stay there."))) void save({ ...empty, secret_key: "" }, t("Backups are kept only on the servers.")); }}>{t("Disconnect")}</button>}
+        {hasSecret && <button className="btn" type="button" disabled={pending} onClick={() => setDisconnecting(true)}>{t("Disconnect")}</button>}
         <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? t("Testing…") : t("Test and save")}</button>
       </FormFooter>
+      {disconnecting && <ConfirmDialog title={t("Disconnect")} message={t("Stop sending backups to S3? Copies already in the bucket stay there.")} confirmLabel={t("Disconnect")} danger error={error} onClose={() => setDisconnecting(false)} onConfirm={() => save({ ...empty, secret_key: "" }, t("Backups are kept only on the servers."))} />}
     </form>
   );
 }

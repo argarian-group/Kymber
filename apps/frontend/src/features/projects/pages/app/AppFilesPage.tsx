@@ -2,6 +2,7 @@ import { ChevronRight, Download, File, FilePlus, Folder, FolderPlus, HardDrive, 
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useBlocker, useBeforeUnload, useSearchParams } from "react-router";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormError } from "@/components/ui/FormError";
 import { AppSection } from "@/features/projects/components/apps/AppSection";
 import { useAppOutlet } from "@/features/projects/useAppOutlet";
@@ -55,6 +56,7 @@ export function AppFilesPage() {
   const [saved, setSaved] = useState(false);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [name, setName] = useState("");
+  const [discarding, setDiscarding] = useState<(() => void) | null>(null);
   const editor = useAction();
   const action = useAction();
   const url = `${path}/${service.id}/files`;
@@ -64,9 +66,8 @@ export function AppFilesPage() {
 
   useEffect(() => {
     if (blocker.state !== "blocked") return;
-    if (window.confirm(t("Discard your unsaved changes?"))) blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
+    setDiscarding(() => () => {});
+  }, [blocker.state]);
 
   useBeforeUnload((event) => {
     if (!dirty) return;
@@ -92,18 +93,31 @@ export function AppFilesPage() {
   const fileName = open?.path.split("/").pop() ?? "";
   const crumbs = directory.split("/").filter(Boolean);
   const reload = () => setAttempt((value) => value + 1);
-  const canLeave = () => !dirty || window.confirm(t("Discard your unsaved changes?"));
+  const canLeave = (continueLeaving: () => void) => {
+    if (!dirty) return true;
+    setDiscarding(() => continueLeaving);
+    return false;
+  };
   const managedFile = open ? mountOf(open.path, mounts)?.kind === "file" : false;
 
   function go(target: string) {
-    if (!canLeave()) return;
+    if (!canLeave(() => {
+      setOpen(null);
+      setPrompt(null);
+      setParams(target === "/" ? {} : { path: target });
+    })) return;
     setOpen(null);
     setPrompt(null);
     setParams(target === "/" ? {} : { path: target });
   }
 
   async function openFile(target: string) {
-    if (target === open?.path || !canLeave()) return;
+    if (target === open?.path) return;
+    if (!canLeave(() => void loadFile(target))) return;
+    await loadFile(target);
+  }
+
+  async function loadFile(target: string) {
     setSaved(false);
     await editor.run(async () => {
       const file = await api<OpenFile>(`${url}/content?path=${encodeURIComponent(target)}`);
@@ -140,7 +154,17 @@ export function AppFilesPage() {
     }
     const entryPath = "entry" in prompt ? join(directory, prompt.entry.name) : "";
     const affectsOpen = Boolean(open && entryPath && (open.path === entryPath || open.path.startsWith(`${entryPath}/`)));
-    if (affectsOpen && !canLeave()) return;
+    if (affectsOpen && !canLeave(() => {
+      setOpen(null);
+      void executePrompt(true);
+    })) return;
+    await executePrompt();
+  }
+
+  async function executePrompt(discardOpen = false) {
+    if (!prompt) return;
+    const entryPath = "entry" in prompt ? join(directory, prompt.entry.name) : "";
+    const affectsOpen = discardOpen || Boolean(open && entryPath && (open.path === entryPath || open.path.startsWith(`${entryPath}/`)));
     const done = await action.run(async () => {
       if (prompt.kind === "delete") await api(`${url}?path=${encodeURIComponent(entryPath)}`, { method: "DELETE" });
       else if (prompt.kind === "rename") await api(`${url}/move`, { method: "POST", body: { from: entryPath, to: join(directory, name) } });
@@ -153,7 +177,8 @@ export function AppFilesPage() {
   }
 
   return (
-    <AppSection title={t("Files")} description={t("Browse and edit the files inside the running container.")}>
+      <AppSection title={t("Files")} description={t("Browse and edit the files inside the running container.")}>
+      {discarding && <ConfirmDialog title={t("Discard changes?")} message={t("Discard your unsaved changes?")} confirmLabel={t("Discard")} danger onClose={() => { setDiscarding(null); if (blocker.state === "blocked") blocker.reset(); }} onConfirm={() => { const proceed = discarding; setDiscarding(null); if (blocker.state === "blocked") blocker.proceed(); else proceed(); }} />}
       <div className="grid gap-3 border-b border-line p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1 text-xs text-ink-soft">

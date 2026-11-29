@@ -1,3 +1,4 @@
+import { SelectField } from "@/components/ui/SelectField";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { accents, type Appearance, defaultAppearance, densities, readAppearance, saveAppearance, themes } from "@/features/settings/appearance";
@@ -32,13 +33,13 @@ export function AppearanceSettings() {
 
       <SettingsSection title={t("Language")} description={t("Changing it reloads the page.")}>
         <div className="p-4">
-          <select className="field w-auto cursor-pointer" aria-label={t("Language")} value={language} onChange={(event) => setLanguage(event.target.value as typeof language)}>
+          <SelectField className="field w-auto cursor-pointer" aria-label={t("Language")} value={language} onChange={(event) => setLanguage(event.target.value as typeof language)}>
             {languages.map(({ id, label }) => (
               <option value={id} key={id}>
                 {label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
       </SettingsSection>
 

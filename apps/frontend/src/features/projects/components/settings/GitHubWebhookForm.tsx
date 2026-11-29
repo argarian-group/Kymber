@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CopyField } from "@/components/ui/CopyField";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormError } from "@/components/ui/FormError";
 import { useProjectOutlet } from "@/features/projects/useProjectOutlet";
 import { SettingsSection } from "@/features/settings/components/SettingsSection";
@@ -11,10 +12,10 @@ export function GitHubWebhookForm() {
   const { project, workspace } = useProjectOutlet();
   const [enabled, setEnabledState] = useState(project.github_webhook);
   const [secret, setSecret] = useState<string | null>(null);
+  const [confirmDisable, setConfirmDisable] = useState(false);
   const { pending, error, run } = useAction();
 
   function setEnabled(next: boolean) {
-    if (!next && !window.confirm(t("Turn off the webhook? GitHub deliveries will be rejected until a new secret is set."))) return;
     void run(async () => {
       const response = await api<{ secret: string | null }>(`/workspaces/${workspace.id}/projects/${project.id}/github-webhook`, { method: "PUT", body: { enabled: next } });
       setSecret(response.secret);
@@ -43,13 +44,18 @@ export function GitHubWebhookForm() {
           {enabled ? (
             <>
               <button className="btn" type="button" disabled={pending} onClick={() => setEnabled(true)}>{t("New secret")}</button>
-              <button className="btn" type="button" disabled={pending} onClick={() => setEnabled(false)}>{t("Turn off")}</button>
+              <button className="btn" type="button" disabled={pending} onClick={() => setConfirmDisable(true)}>{t("Turn off")}</button>
             </>
           ) : (
             <button className="btn btn-primary" type="button" disabled={pending} onClick={() => setEnabled(true)}>{t("Turn on")}</button>
           )}
           <FormError message={error} />
         </div>
+        {confirmDisable && <ConfirmDialog title={t("Turn off")} message={t("Turn off the webhook? GitHub deliveries will be rejected until a new secret is set.")} confirmLabel={t("Turn off")} danger onClose={() => setConfirmDisable(false)} onConfirm={() => run(async () => {
+          const response = await api<{ secret: string | null }>(`/workspaces/${workspace.id}/projects/${project.id}/github-webhook`, { method: "PUT", body: { enabled: false } });
+          setSecret(response.secret);
+          setEnabledState(false);
+        })} />}
       </div>
     </SettingsSection>
   );

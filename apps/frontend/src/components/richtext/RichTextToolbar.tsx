@@ -1,3 +1,4 @@
+import { SelectField } from "@/components/ui/SelectField";
 import { type Editor, useEditorState } from "@tiptap/react";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Braces, Code, Highlighter, ImagePlus, Italic, Link2, List, ListChecks, ListOrdered, type LucideIcon, Minus, Palette, Quote, Redo2, RemoveFormatting, Strikethrough, Table2, Underline, Undo2 } from "lucide-react";
 import { useState } from "react";
@@ -82,7 +83,7 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
   return (
     <div className="sticky top-0 z-10 rounded-t-control border-b border-line bg-sunken">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 p-1.5" role="toolbar" aria-label={t("Formatting")}>
-        <select
+        <SelectField
           className="focus-ring min-h-9 cursor-pointer rounded-sm bg-transparent px-1 text-meta md:min-h-7"
           aria-label={t("Text style")}
           value={state.block}
@@ -96,7 +97,7 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
           <option value="1">{t("Heading {level}", { level: 1 })}</option>
           <option value="2">{t("Heading {level}", { level: 2 })}</option>
           <option value="3">{t("Heading {level}", { level: 3 })}</option>
-        </select>
+        </SelectField>
         {groups.map((group) => (
           <span className="flex" key={group[0].label}>
             {group.map(({ icon, label, active, disabled, run }) => (

@@ -1,3 +1,4 @@
+import { SelectField } from "@/components/ui/SelectField";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { FormError } from "@/components/ui/FormError";
@@ -75,13 +76,13 @@ export function ServiceActions({ service, path, workspaceId, deployOutput, onCha
         {choosing && servers.length > 1 && !gitBuild && (
           <label className="flex items-center gap-2 text-meta text-ink-soft">
             {t("Deploy to")}
-            <select className="field w-auto cursor-pointer" value={target} onChange={(event) => setServerId(event.target.value)}>
+            <SelectField className="field w-auto cursor-pointer" value={target} onChange={(event) => setServerId(event.target.value)}>
               {servers.map(({ id, name }) => (
                 <option value={id} key={id}>
                   {name}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
         )}
         {(service.compose ? composeAvailable[service.status] : available[service.status])?.map(({ action, label, primary }) => (

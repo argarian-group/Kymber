@@ -1374,6 +1374,8 @@ export const ptBR = {
   "Where the app listens.": "Onde o app escuta.",
   "Working": "Processando",
   "Working…": "Processando…",
+  "Discard changes?": "Descartar alterações?",
+  "Discard": "Descartar",
   "Workspace": "Workspace",
   "workspace creator cannot be removed": "o criador do workspace não pode ser removido",
   "workspace creator must remain an owner": "o criador do workspace precisa continuar como proprietário",

@@ -1,3 +1,4 @@
+import { SelectField } from "@/components/ui/SelectField";
 import { useLocation, useNavigate } from "react-router";
 import { useProjects, workspaceLabel } from "@/features/projects/ProjectsContext";
 import { t } from "@/lib/i18n";
@@ -15,7 +16,7 @@ export function WorkspaceSwitcher() {
   return (
     <label className="block min-w-0">
       <span className="sr-only">{t("Workspace")}</span>
-      <select className="field cursor-pointer truncate font-medium" value={selectedWorkspaceId ?? ""} onChange={(event) => {
+      <SelectField className="field cursor-pointer truncate font-medium" value={selectedWorkspaceId ?? ""} onChange={(event) => {
           selectWorkspace(event.target.value);
           if (pathname.startsWith("/projects/")) navigate("/projects");
         }}>
@@ -24,7 +25,7 @@ export function WorkspaceSwitcher() {
             {workspaceLabel(workspace, workspaces)}
           </option>
         ))}
-      </select>
+      </SelectField>
     </label>
   );
 }

@@ -1,5 +1,7 @@
+import { SelectField } from "@/components/ui/SelectField";
 import { useRef, useState, type FormEvent } from "react";
 import { Field } from "@/components/ui/Field";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormError } from "@/components/ui/FormError";
 import { FormFooter } from "@/features/settings/components/FormFooter";
 import { api } from "@/lib/api";
@@ -52,6 +54,7 @@ export function ScheduleForm({ settings, url, onSaved }: { settings: BackupSetti
 export function BackupRow({ backup, url, restore, onChanged }: { backup: Backup; url: string; restore?: () => Promise<unknown>; onChanged: () => void }) {
   const { pending, error, run } = useAction();
   const busy = backup.status === "running" || backup.status === "restoring";
+  const [confirming, setConfirming] = useState<"restore" | "delete" | null>(null);
 
   return (
     <li className="grid gap-2 border-t border-line p-4 first:border-t-0">
@@ -68,13 +71,14 @@ export function BackupRow({ backup, url, restore, onChanged }: { backup: Backup;
         <div className="flex flex-wrap gap-2">
           {backup.status === "succeeded" && <a className="btn" href={`/api${url}/${backup.id}/download`} download>{t("Download")}</a>}
           {backup.status === "succeeded" && (
-            <button className="btn" type="button" disabled={pending} onClick={() => { if (window.confirm(t("Restore this backup? Current data is replaced."))) void run(async () => { await (restore ? restore() : api(`${url}/${backup.id}/restore`, { method: "POST" })); onChanged(); }); }}>{t("Restore")}</button>
+            <button className="btn" type="button" disabled={pending} onClick={() => setConfirming("restore")}>{t("Restore")}</button>
           )}
-          {!busy && <button className="btn" type="button" disabled={pending} onClick={() => { if (window.confirm(t("Delete this backup?"))) void run(async () => { await api(`${url}/${backup.id}`, { method: "DELETE" }); onChanged(); }); }}>{t("Delete")}</button>}
+          {!busy && <button className="btn" type="button" disabled={pending} onClick={() => setConfirming("delete")}>{t("Delete")}</button>}
         </div>
       </div>
       {backup.error && <p className="text-xs wrap-break-word text-ember">{backup.error}</p>}
       {error && <FormError message={error} />}
+      {confirming && (!restore || confirming === "delete") && <ConfirmDialog title={confirming === "restore" ? t("Restore") : t("Delete")} message={confirming === "restore" ? t("Restore this backup? Current data is replaced.") : t("Delete this backup?")} confirmLabel={confirming === "restore" ? t("Restore") : t("Delete")} danger error={error} onClose={() => setConfirming(null)} onConfirm={() => run(async () => { if (confirming === "restore") await api(`${url}/${backup.id}/restore`, { method: "POST" }); else await api(`${url}/${backup.id}`, { method: "DELETE" }); onChanged(); })} />}
     </li>
   );
 }
@@ -98,10 +102,10 @@ export function UploadBackupButton({ url, paths = [], disabled, onUploaded }: { 
       {paths.length > 1 && (
         <label className="flex items-center gap-2 text-meta text-ink-soft">
           {t("Files go to")}
-          <select className="field w-auto cursor-pointer" value={target} onChange={(event) => setTarget(event.target.value)}>
+          <SelectField className="field w-auto cursor-pointer" value={target} onChange={(event) => setTarget(event.target.value)}>
             <option value="">{t("Detect from the file")}</option>
             {paths.map((value) => <option value={value} key={value}>{value}</option>)}
-          </select>
+          </SelectField>
         </label>
       )}
       <button className="btn" type="button" disabled={disabled || pending} onClick={() => input.current?.click()}>{pending ? t("Uploading…") : t("Upload backup")}</button>

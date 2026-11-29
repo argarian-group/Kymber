@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Field } from "@/components/ui/Field";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormError } from "@/components/ui/FormError";
 import { LoadError } from "@/components/ui/LoadError";
 import { AppSection } from "@/features/projects/components/apps/AppSection";
@@ -17,6 +18,7 @@ const timeFormat = new Intl.DateTimeFormat(language, { dateStyle: "medium", time
 
 function JobRow({ job, url, onChanged }: { job: Job; url: string; onChanged: () => void }) {
   const [showOutput, setShowOutput] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const { pending, error, run } = useAction();
 
   return (
@@ -39,10 +41,11 @@ function JobRow({ job, url, onChanged }: { job: Job; url: string; onChanged: () 
           {job.last_run_at && <button className="btn" type="button" onClick={() => setShowOutput(!showOutput)}>{showOutput ? t("Hide output") : t("Output")}</button>}
           <button className="btn" type="button" disabled={pending || job.running} onClick={() => void run(async () => { await api(`${url}/${job.id}/run`, { method: "POST" }); onChanged(); })}>{t("Run now")}</button>
           <button className="btn" type="button" disabled={pending} onClick={() => void run(async () => { await api(`${url}/${job.id}`, { method: "PUT", body: { schedule: job.schedule, command: job.command, enabled: !job.enabled } }); onChanged(); })}>{job.enabled ? t("Pause") : t("Resume")}</button>
-          <button className="btn" type="button" disabled={pending} onClick={() => { if (window.confirm(t("Delete this job?"))) void run(async () => { await api(`${url}/${job.id}`, { method: "DELETE" }); onChanged(); }); }}>{t("Delete")}</button>
+          <button className="btn" type="button" disabled={pending} onClick={() => setConfirmDelete(true)}>{t("Delete")}</button>
         </div>
       </div>
       {error && <FormError message={error} />}
+      {confirmDelete && <ConfirmDialog title={t("Delete")} message={t("Delete this job?")} confirmLabel={t("Delete")} danger error={error} onClose={() => setConfirmDelete(false)} onConfirm={() => run(async () => { await api(`${url}/${job.id}`, { method: "DELETE" }); onChanged(); })} />}
       {showOutput && <pre className={`max-h-80 overflow-auto rounded-control bg-sunken p-3 font-mono text-xs whitespace-pre-wrap ${job.last_exit_code === 0 ? "text-ink-soft" : "text-ember"}`}>{job.last_output || t("No output.")}</pre>}
     </li>
   );

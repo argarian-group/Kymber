@@ -1,3 +1,4 @@
+import { SelectField } from "@/components/ui/SelectField";
 import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -128,15 +129,15 @@ export function AppLogsPage() {
           </button>
         }
         controls={<>
-          {service.compose && <label className="flex items-center gap-2 text-meta text-ink-soft">{t("Container")}<select className="field w-auto cursor-pointer" value={container} onChange={(event) => {
+          {service.compose && <label className="flex items-center gap-2 text-meta text-ink-soft">{t("Container")}<SelectField className="field w-auto cursor-pointer" value={container} onChange={(event) => {
             const next = new URLSearchParams(searchParams);
             if (event.target.value) next.set("container", event.target.value);
             else next.delete("container");
             setSearchParams(next);
-          }}><option value="">{t("All containers")}</option>{service.containers?.map(({ name }) => <option key={name} value={name}>{name}</option>)}</select></label>}
+          }}><option value="">{t("All containers")}</option>{service.containers?.map(({ name }) => <option key={name} value={name}>{name}</option>)}</SelectField></label>}
           <label className="flex items-center gap-2 text-meta text-ink-soft">
             {t("Lines")}
-            <select
+            <SelectField
               className="field w-auto cursor-pointer"
               value={customLimit !== null || !lineLimits.includes(limit) ? "custom" : limit}
               onChange={(event) => {
@@ -153,7 +154,7 @@ export function AppLogsPage() {
                 </option>
               ))}
               <option value="custom">{t("Custom")}{lineLimits.includes(limit) ? "" : ` (${limit.toLocaleString(language)})`}</option>
-            </select>
+            </SelectField>
           </label>
           {customLimit !== null && (
             <form
@@ -174,13 +175,13 @@ export function AppLogsPage() {
           )}
           <label className="flex items-center gap-2 text-meta text-ink-soft">
             {t("Auto-refresh")}
-            <select className="field w-auto cursor-pointer" value={seconds} onChange={(event) => save({ seconds: Number(event.target.value) })}>
+            <SelectField className="field w-auto cursor-pointer" value={seconds} onChange={(event) => save({ seconds: Number(event.target.value) })}>
               {refreshRates.map(({ seconds: value, label }) => (
                 <option value={value} key={value}>
                   {label}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
         </>}
       />

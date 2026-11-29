@@ -1,3 +1,4 @@
+import { SelectField } from "@/components/ui/SelectField";
 import { TaskAssignees } from "@/features/projects/components/tasks/TaskAssignees";
 import { TaskBadges } from "@/features/projects/components/tasks/TaskBadges";
 import { TaskLabelChip } from "@/features/projects/components/tasks/TaskLabelChip";
@@ -47,9 +48,9 @@ export function TaskCard({ task, labels, done, dragging, onOpen, onDragStart, on
       <div className="mt-2 flex flex-wrap items-center gap-1" onClick={(event) => event.stopPropagation()}>
         <button className="btn px-2" type="button" disabled={index === 0} aria-label={t("Move task up")} onClick={() => onMove(task.list_id, index - 1)}>↑</button>
         <button className="btn px-2" type="button" disabled={index === count - 1} aria-label={t("Move task down")} onClick={() => onMove(task.list_id, index + 1)}>↓</button>
-        <select className="min-w-0 flex-1 rounded-control bg-sunken p-1 text-xs focus-ring" aria-label={t("Move task to list")} value={task.list_id} onChange={(event) => onMove(event.target.value, 0)}>
+        <SelectField className="min-w-0 flex-1 rounded-control bg-sunken p-1 text-xs focus-ring" aria-label={t("Move task to list")} value={task.list_id} onChange={(event) => onMove(event.target.value, 0)}>
           {lists.map((list) => <option value={list.id} key={list.id}>{list.name}</option>)}
-        </select>
+        </SelectField>
       </div>
       <div className="mt-2 flex min-h-6 items-center justify-between gap-2">
         <TaskBadges task={task} done={done} />

@@ -84,7 +84,7 @@ export function Passkeys() {
   return (
     <SettingsSection title={t("Passkeys")} description={t("Sign in without a password using a device or security key.")}>
       {loadError && <div className="p-4"><FormError message={loadError} /></div>}
-      {passkeys.length > 0 ? <ul className="divide-y divide-line border-b border-line">
+      {passkeys.length > 0 ? <ul className="divide-y divide-line">
         {passkeys.map((passkey) => <li className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3" key={passkey.id}>
           <div className="min-w-0 flex-1">
             <p className="text-meta font-medium wrap-break-word">{passkey.name}</p>
@@ -92,7 +92,7 @@ export function Passkeys() {
           </div>
           <button className={confirmingRemove === passkey.id ? "btn btn-danger" : "btn"} type="button" disabled={pending} onClick={() => void remove(passkey)}>{confirmingRemove === passkey.id ? t("Click again to remove") : t("Remove")}</button>
         </li>)}
-      </ul> : <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+      </ul> : <div className="flex items-center gap-3 px-4 py-3">
         <span className="flex size-10 flex-none items-center justify-center rounded-panel bg-white/6 text-ink-soft ring-1 ring-line ring-inset" aria-hidden="true"><KeyRound size={18} /></span>
         <div className="min-w-0">
           <p className="text-meta font-medium">{t("No passkeys added.")}</p>

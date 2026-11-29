@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { CopyField } from "@/components/ui/CopyField";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
 import { FormFooter } from "@/features/settings/components/FormFooter";
@@ -17,6 +18,7 @@ export function ApiTokens() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [secret, setSecret] = useState<string | null>(null);
+  const [revoking, setRevoking] = useState<ApiToken | null>(null);
   const { pending, error, run } = useAction();
 
   useLoadEffect(() => api<{ tokens: ApiToken[] }>("/account/tokens"), (response) => setTokens(response.tokens), setLoadError, []);
@@ -32,7 +34,6 @@ export function ApiTokens() {
   }
 
   async function revoke(token: ApiToken) {
-    if (!window.confirm(t("Revoke {name}? Scripts using it stop working.", { name: token.name }))) return;
     await run(async () => {
       await api(`/account/tokens/${token.id}`, { method: "DELETE" });
       setTokens(tokens.filter(({ id }) => id !== token.id));
@@ -58,11 +59,12 @@ export function ApiTokens() {
                   {t("Created {date}", { date: formatDate(token.created_at) })} · {token.last_used_at ? t("Last used {when}", { when: formatRelative(token.last_used_at) }) : t("Never used")}
                 </p>
               </div>
-              <button className="btn" type="button" disabled={pending} onClick={() => void revoke(token)}>{t("Revoke")}</button>
+              <button className="btn" type="button" disabled={pending} onClick={() => setRevoking(token)}>{t("Revoke")}</button>
             </li>
           ))}
         </ul>
       )}
+      {revoking && <ConfirmDialog title={t("Revoke")} message={t("Revoke {name}? Scripts using it stop working.", { name: revoking.name })} confirmLabel={t("Revoke")} danger error={error} onClose={() => setRevoking(null)} onConfirm={() => revoke(revoking)} />}
       <form onSubmit={create}>
         <div className="p-4">
           <Field label={t("Token name")} required maxLength={80} placeholder="GitHub Actions" value={name} onChange={(event) => setName(event.target.value)} />

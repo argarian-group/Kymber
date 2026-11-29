@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FormError } from "@/components/ui/FormError";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { LoadError } from "@/components/ui/LoadError";
 import { SettingsSection } from "@/features/settings/components/SettingsSection";
 import { PanelDomainForm } from "@/features/settings/components/PanelDomainForm";
@@ -131,6 +132,7 @@ function ManagedUser({ user, onChanged, onDeleted }: { user: User; onChanged: (u
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState(user.username);
   const [email, setEmail] = useState(user.email);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const { pending, error, run } = useAction();
   return <li className="border-b border-line last:border-b-0">
     <button className="focus-ring flex min-h-14 w-full items-center justify-between gap-4 px-4 text-left hover:bg-white/[0.03]" type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
@@ -145,10 +147,11 @@ function ManagedUser({ user, onChanged, onDeleted }: { user: User; onChanged: (u
       <Field label={t("Username")} required minLength={3} maxLength={32} value={username} onChange={(event) => setUsername(event.target.value)} />
       <Field label={t("Email")} type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
        <button className="btn h-10" type="submit" disabled={pending}>{t("Save")}</button>
-       <button className="btn btn-danger h-10" type="button" disabled={pending} onClick={() => window.confirm(t("Delete {name}?", { name: user.username })) && run(async () => {
-        await api(`/settings/users/${user.id}`, { method: "DELETE" });
-        onDeleted(user.id);
-      })}>{t("Delete")}</button>
+        <button className="btn btn-danger h-10" type="button" disabled={pending} onClick={() => setConfirmDelete(true)}>{t("Delete")}</button>
+        {confirmDelete && <ConfirmDialog title={t("Delete")} message={t("Delete {name}?", { name: user.username })} confirmLabel={t("Delete")} danger onClose={() => setConfirmDelete(false)} onConfirm={() => run(async () => {
+         await api(`/settings/users/${user.id}`, { method: "DELETE" });
+         onDeleted(user.id);
+       })} />}
       {error && <FormError message={error} />}
     </form>
     <form className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(event) => {
