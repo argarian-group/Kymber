@@ -14,13 +14,14 @@ const (
 	AppsManage      = "apps.manage"
 	TerminalUse     = "terminal.use"
 	TasksDelete     = "tasks.delete"
+	PasswordsManage = "passwords.manage"
 )
 
-var All = []string{WorkspaceManage, MembersInvite, MembersManage, ProjectsManage, AppsManage, TerminalUse, TasksDelete}
+var All = []string{WorkspaceManage, MembersInvite, MembersManage, ProjectsManage, AppsManage, TerminalUse, TasksDelete, PasswordsManage}
 
 var Builtin = map[string][]string{
 	"owner":  All,
-	"admin":  {WorkspaceManage, MembersInvite, ProjectsManage, AppsManage, TerminalUse, TasksDelete},
+	"admin":  {WorkspaceManage, MembersInvite, ProjectsManage, AppsManage, TerminalUse, TasksDelete, PasswordsManage},
 	"member": {},
 }
 

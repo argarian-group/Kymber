@@ -28,6 +28,7 @@ import { ProjectAppsPage } from "@/features/projects/pages/ProjectAppsPage";
 import { ProjectLayout } from "@/features/projects/pages/ProjectLayout";
 import { ProjectOverviewPage } from "@/features/projects/pages/ProjectOverviewPage";
 import { ProjectSettingsPage } from "@/features/projects/pages/ProjectSettingsPage";
+import { ProjectPasswordsPage } from "@/features/projects/pages/ProjectPasswordsPage";
 import { ProjectTasksPage } from "@/features/projects/pages/ProjectTasksPage";
 import { ProjectsPage } from "@/features/projects/pages/ProjectsPage";
 import { ServersPage } from "@/features/servers/pages/ServersPage";
@@ -65,6 +66,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       </Route>
       <Route path="deploys" element={<Navigate to="../apps" replace />} />
       <Route path="tasks" element={<ProjectTasksPage />} />
+      <Route path="passwords" element={<ProjectPasswordsPage />} />
       <Route path="settings" element={<ProjectSettingsPage />} />
     </Route>
     <Route path="tasks" element={<MyTasksPage />} />

@@ -16,12 +16,14 @@ const permissionText: Record<Permission, { label: string; hint: string }> = {
   "apps.manage": { label: t("Manage apps"), hint: t("Create, configure, deploy and delete apps, and browse their files.") },
   "terminal.use": { label: t("Use app terminals"), hint: t("Open a shell inside running app containers.") },
   "tasks.delete": { label: t("Delete tasks"), hint: t("Delete tasks, lists, labels and other people's comments. Everyone can create and edit tasks.") },
+  "passwords.manage": { label: t("Manage passwords"), hint: t("See, copy, add, edit and delete the passwords saved in projects.") },
 };
 
 const permissionGroups: { title: string; permissions: Permission[] }[] = [
   { title: t("Workspace and team"), permissions: ["workspace.manage", "members.invite", "members.manage"] },
   { title: t("Projects and apps"), permissions: ["projects.manage", "apps.manage", "terminal.use"] },
   { title: t("Tasks"), permissions: ["tasks.delete"] },
+  { title: t("Passwords"), permissions: ["passwords.manage"] },
 ];
 
 function summary(role: Role) {

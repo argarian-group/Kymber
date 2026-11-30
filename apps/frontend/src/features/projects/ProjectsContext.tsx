@@ -3,7 +3,7 @@ import { useCurrentUser } from "@/features/auth/AuthContext";
 import { api } from "@/lib/api";
 import { useLoadEffect } from "@/lib/useLoadEffect";
 
-export const permissionList = ["workspace.manage", "members.invite", "members.manage", "projects.manage", "apps.manage", "terminal.use", "tasks.delete"] as const;
+export const permissionList = ["workspace.manage", "members.invite", "members.manage", "projects.manage", "apps.manage", "terminal.use", "tasks.delete", "passwords.manage"] as const;
 export type Permission = (typeof permissionList)[number];
 
 export type Workspace = { id: string; name: string; role: string; permissions: Permission[]; created_at: string; created_by: { id: string; username: string; email: string } | null };

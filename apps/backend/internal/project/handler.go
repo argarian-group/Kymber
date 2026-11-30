@@ -40,6 +40,11 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 		{"DELETE /api/workspaces/{workspaceID}/projects/{projectID}/environments/{environmentID}", h.deleteEnvironment},
 		{"POST /api/workspaces/{workspaceID}/projects/{projectID}/environments/{environmentID}/clone", h.cloneEnvironment},
 		{"PUT /api/workspaces/{workspaceID}/projects/{projectID}/environments/{environmentID}/status-page", h.setEnvironmentStatusPage},
+		{"GET /api/workspaces/{workspaceID}/projects/{projectID}/passwords", h.listPasswords},
+		{"POST /api/workspaces/{workspaceID}/projects/{projectID}/passwords", h.createPassword},
+		{"PUT /api/workspaces/{workspaceID}/projects/{projectID}/passwords/{passwordID}", h.updatePassword},
+		{"DELETE /api/workspaces/{workspaceID}/projects/{projectID}/passwords/{passwordID}", h.deletePassword},
+		{"GET /api/workspaces/{workspaceID}/projects/{projectID}/passwords/{passwordID}/reveal", h.revealPassword},
 	} {
 		mux.Handle(route.pattern, auth.Authenticate(h.db, route.handler))
 	}

@@ -1,4 +1,4 @@
-import { Boxes, ChevronDown, ChevronRight, ChevronUp, LayoutDashboard, ListChecks, Settings } from "lucide-react";
+import { Boxes, ChevronDown, ChevronRight, ChevronUp, KeyRound, LayoutDashboard, ListChecks, Settings } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet, useParams } from "react-router";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -13,6 +13,7 @@ const tabs = [
   { label: t("Overview"), to: "", end: true, icon: LayoutDashboard },
   { label: t("Apps"), to: "apps", end: false, icon: Boxes },
   { label: t("Tasks"), to: "tasks", end: false, icon: ListChecks },
+  { label: t("Passwords"), to: "passwords", end: false, icon: KeyRound, permission: "passwords.manage" as const },
   { label: t("Settings"), to: "settings", end: false, icon: Settings },
 ];
 
@@ -29,7 +30,7 @@ function readCollapsed() {
 export function ProjectLayout() {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const { projectId } = useParams();
-  const { state, retry } = useProjects();
+  const { state, retry, can } = useProjects();
 
   if (state.status === "loading") return <PageSkeleton />;
   if (state.status === "error") {
@@ -93,7 +94,7 @@ export function ProjectLayout() {
           </div>
         )}
         <nav className="flex min-w-0 flex-1 gap-5 overflow-x-auto" aria-label={t("Project sections")}>
-        {tabs.map(({ label, to, end, icon: Icon }) => (
+        {tabs.filter((tab) => !tab.permission || can(tab.permission)).map(({ label, to, end, icon: Icon }) => (
           <NavLink
             className={({ isActive }) =>
               `focus-ring flex min-h-10 flex-none items-center gap-1.5 border-b-2 text-meta font-medium transition-colors duration-100 ${isActive ? "border-seafoam text-ink" : "border-transparent text-ink-soft hover:text-ink"}`
