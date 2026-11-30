@@ -1616,7 +1616,6 @@ export const ptBR = {
   "Delete the password {name}?": "Excluir a senha {name}?",
   "Search passwords": "Buscar senhas",
   "No passwords yet": "Nenhuma senha ainda",
-  "Save the logins this project uses, like dashboards, registrars and API accounts. They are stored encrypted.": "Guarde os acessos que este projeto usa, como painéis, registradores de domínio e contas de API. Eles ficam guardados criptografados.",
   "No passwords match \"{query}\"": "Nenhuma senha corresponde a \"{query}\"",
   "Hide {name}": "Ocultar {name}",
   "Show {name}": "Mostrar {name}",

@@ -110,7 +110,7 @@ export function ProjectPasswordsPage() {
       </div>
       {!draft && <FormError message={error} />}
       {passwords.length === 0 ? (
-        <EmptyState title={t("No passwords yet")} description={t("Save the logins this project uses, like dashboards, registrars and API accounts. They are stored encrypted.")} />
+        <EmptyState title={t("No passwords yet")} />
       ) : visible.length === 0 ? (
         <EmptyState title={t("No passwords match \"{query}\"", { query: query.trim() })} />
       ) : (
