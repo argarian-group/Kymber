@@ -56,7 +56,7 @@ func newerVersion(current, candidate string) bool {
 func latestVersion(r *http.Request, refresh bool) string {
 	updateMu.Lock()
 	defer updateMu.Unlock()
-	if !refresh && time.Since(latestChecked) < 6*time.Hour {
+	if !refresh && time.Since(latestChecked) < 15*time.Minute {
 		return latestTag
 	}
 	request, err := http.NewRequestWithContext(r.Context(), http.MethodGet, tagsURL, nil)

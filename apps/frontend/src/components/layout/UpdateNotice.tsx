@@ -16,10 +16,12 @@ export function UpdateNotice({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     if (!user.is_root) return;
     let active = true;
-    api<{ latest: string; update_available: boolean }>("/settings/update")
+    const check = () => api<{ latest: string; update_available: boolean }>("/settings/update")
       .then((response) => { if (active && response.update_available) setLatest(response.latest); })
       .catch(() => {});
-    return () => { active = false; };
+    check();
+    const timer = window.setInterval(check, 15 * 60 * 1000);
+    return () => { active = false; window.clearInterval(timer); };
   }, [user.is_root]);
 
   if (!latest || dismissed === latest) return null;
