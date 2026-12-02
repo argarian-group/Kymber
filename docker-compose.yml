@@ -13,6 +13,12 @@ services:
     volumes:
       - build_artifacts:/artifacts
 
+  task-images-init:
+    image: busybox:1.37.0
+    command: ["sh", "-c", "mkdir -p /task-images; chown 65532:65532 /task-images; chmod 0700 /task-images"]
+    volumes:
+      - task_images:/task-images
+
   traefik:
     image: traefik:v3.7.15
     restart: unless-stopped
@@ -84,6 +90,7 @@ services:
       KYMBER_BUILD_WORKER_TOKEN: ${KYMBER_BUILD_WORKER_TOKEN:-}
       KYMBER_GIT_BUILDS_ENABLED: ${KYMBER_GIT_BUILDS_ENABLED:-true}
       KYMBER_BUILD_ARTIFACT_DIR: /var/lib/kymber/build-artifacts
+      KYMBER_TASK_IMAGE_DIR: /var/lib/kymber/task-images
       KYMBER_COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME:-kymber}
       DB_HOST: mariadb
       DB_PORT: "3306"
@@ -104,9 +111,12 @@ services:
         condition: service_healthy
       build-artifacts-init:
         condition: service_completed_successfully
+      task-images-init:
+        condition: service_completed_successfully
     volumes:
       - kymber_secrets:/run/kymber-secrets
       - build_artifacts:/var/lib/kymber/build-artifacts
+      - task_images:/var/lib/kymber/task-images
 
   frontend:
     image: ghcr.io/argarian-group/kymber-frontend:latest
@@ -145,6 +155,7 @@ volumes:
   traefik_certs:
   prometheus_data:
   build_artifacts:
+  task_images:
 
 networks:
   data:

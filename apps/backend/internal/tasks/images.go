@@ -5,11 +5,21 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 
 	"kymber/backend/internal/database"
 )
 
 const maxImageBytes = 5 << 20
+
+func imagePath(projectID, imageID string) (string, error) {
+	directory := os.Getenv("KYMBER_TASK_IMAGE_DIR")
+	if directory == "" {
+		return "", errors.New("task image storage is not configured")
+	}
+	return filepath.Join(directory, projectID, imageID), nil
+}
 
 var imageTypes = map[string]bool{"image/png": true, "image/jpeg": true, "image/gif": true, "image/webp": true}
 
@@ -38,7 +48,19 @@ func (h *Handler) uploadImage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not save image")
 		return
 	}
-	if _, err := h.db.ExecContext(r.Context(), "INSERT INTO task_images (id, project_id, content_type, data) VALUES (?, ?, ?, ?)", id, projectID, contentType, data); err != nil {
+	path, err := imagePath(projectID, id)
+	if err == nil {
+		err = os.MkdirAll(filepath.Dir(path), 0o700)
+	}
+	if err == nil {
+		err = os.WriteFile(path, data, 0o600)
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not save image")
+		return
+	}
+	if _, err := h.db.ExecContext(r.Context(), "INSERT INTO task_images (id, project_id, content_type) VALUES (?, ?, ?)", id, projectID, contentType); err != nil {
+		_ = os.Remove(path)
 		writeError(w, http.StatusInternalServerError, "could not save image")
 		return
 	}
@@ -55,14 +77,23 @@ func (h *Handler) getImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var contentType string
-	var data []byte
-	err := h.db.QueryRowContext(r.Context(), "SELECT content_type, data FROM task_images WHERE id = ? AND project_id = ?", imageID, projectID).Scan(&contentType, &data)
+	err := h.db.QueryRowContext(r.Context(), "SELECT content_type FROM task_images WHERE id = ? AND project_id = ?", imageID, projectID).Scan(&contentType)
 	if errors.Is(err, sql.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "image not found")
 		return
 	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "could not read image")
+		return
+	}
+	path, err := imagePath(projectID, imageID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not read image")
+		return
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "image not found")
 		return
 	}
 	w.Header().Set("Content-Type", contentType)

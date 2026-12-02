@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
+	"os"
+	"path/filepath"
 
 	"github.com/go-sql-driver/mysql"
 	"kymber/backend/internal/auth"
@@ -130,6 +132,9 @@ func (h *Handler) deleteProject(w http.ResponseWriter, r *http.Request) {
 	if deleted == 0 {
 		writeError(w, http.StatusNotFound, "project not found")
 		return
+	}
+	if directory := os.Getenv("KYMBER_TASK_IMAGE_DIR"); directory != "" {
+		_ = os.RemoveAll(filepath.Join(directory, projectID))
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
