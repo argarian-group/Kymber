@@ -25,6 +25,8 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 		{"POST /api/notifications/read", h.readNotifications},
 		{"GET /api/workspaces/{workspaceID}/tasks", h.searchTasks},
 		{"GET /api/workspaces/{workspaceID}/projects/{projectID}/board", h.getBoard},
+		{"POST /api/workspaces/{workspaceID}/projects/{projectID}/task-images", h.uploadImage},
+		{"GET /api/workspaces/{workspaceID}/projects/{projectID}/task-images/{imageID}", h.getImage},
 		{"POST /api/workspaces/{workspaceID}/projects/{projectID}/tasks", h.createTask},
 		{"GET /api/workspaces/{workspaceID}/projects/{projectID}/tasks/{taskID}", h.getTask},
 		{"PUT /api/workspaces/{workspaceID}/projects/{projectID}/tasks/{taskID}", h.updateTask},

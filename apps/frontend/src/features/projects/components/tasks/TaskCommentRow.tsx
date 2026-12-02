@@ -41,7 +41,7 @@ export function TaskCommentRow({ comment, path, onChanged }: { comment: TaskComm
         </p>
         {editing ? (
           <form className="mt-1 grid gap-2" onSubmit={save}>
-            <RichTextEditor label={t("Edit comment")} placeholder={t("Write a comment")} initial={comment.body} limit={commentLimit} size="min-h-20" autoFocus value={body} onChange={setBody} />
+            <RichTextEditor label={t("Edit comment")} placeholder={t("Write a comment")} initial={comment.body} limit={commentLimit} size="min-h-20" imagePath={path} autoFocus value={body} onChange={setBody} />
             <FormError message={error} />
             <div className="flex gap-2">
               <button className="btn btn-primary" type="submit" disabled={pending || !body || body.length > commentLimit}>

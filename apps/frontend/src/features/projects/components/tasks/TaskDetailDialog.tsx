@@ -166,7 +166,7 @@ export function TaskDetailDialog({ taskId, board, path, onMove, onChanged, onClo
           <FormError message={error} />
           <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_230px]">
             <div className="grid min-w-0 grid-cols-1 content-start gap-6">
-              <TaskDescription value={edit.description} onSave={(description) => save({ description })} />
+              <TaskDescription value={edit.description} path={path} onSave={(description) => save({ description })} />
               {detail.checklists.map((checklist) => (
                 <TaskChecklistCard checklist={checklist} path={path} onChanged={refresh} key={checklist.id} />
               ))}

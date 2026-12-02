@@ -31,7 +31,7 @@ export function TaskComments({ comments, activity, path, taskId, onChanged }: { 
         {t("Comments and activity")}
       </h3>
       <form className="grid grid-cols-1 gap-2" onSubmit={submit}>
-        <RichTextEditor label={t("New comment")} placeholder={t("Write a comment")} initial="" limit={commentLimit} size="min-h-20" value={body} onChange={setBody} key={editorKey} />
+        <RichTextEditor label={t("New comment")} placeholder={t("Write a comment")} initial="" limit={commentLimit} size="min-h-20" imagePath={path} value={body} onChange={setBody} key={editorKey} />
         <FormError message={error} />
         {body && (
           <div>

@@ -1,7 +1,7 @@
 import { SelectField } from "@/components/ui/SelectField";
 import { type Editor, useEditorState } from "@tiptap/react";
-import { AlignCenter, AlignLeft, AlignRight, Bold, Braces, Code, Highlighter, ImagePlus, Italic, Link2, List, ListChecks, ListOrdered, type LucideIcon, Minus, Palette, Quote, Redo2, RemoveFormatting, Strikethrough, Table2, Underline, Undo2 } from "lucide-react";
-import { useState } from "react";
+import { AlignCenter, AlignLeft, AlignRight, Bold, Braces, Code, Highlighter, ImagePlus, ImageUp, Italic, Link2, List, ListChecks, ListOrdered, type LucideIcon, Minus, Palette, Quote, Redo2, RemoveFormatting, Strikethrough, Table2, Underline, Undo2 } from "lucide-react";
+import { useRef, useState } from "react";
 import { RichTextColors } from "@/components/richtext/RichTextColors";
 import { RichTextTableTools } from "@/components/richtext/RichTextTableTools";
 import { RichTextUrlForm } from "@/components/richtext/RichTextUrlForm";
@@ -11,8 +11,9 @@ import { t } from "@/lib/i18n";
 type Panel = "link" | "image" | "color" | null;
 type Action = { icon: LucideIcon; label: string; run: () => void; active?: boolean; disabled?: boolean };
 
-export function RichTextToolbar({ editor }: { editor: Editor }) {
+export function RichTextToolbar({ editor, onUploadImage }: { editor: Editor; onUploadImage: (file: File) => void }) {
   const [panel, setPanel] = useState<Panel>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => ({
@@ -71,6 +72,7 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
     ],
     [
       { icon: Link2, label: t("Link"), active: state.link || panel === "link", run: () => togglePanel("link") },
+      { icon: ImageUp, label: t("Upload image"), run: () => fileInput.current?.click() },
       { icon: ImagePlus, label: t("Image from URL"), active: panel === "image", run: () => togglePanel("image") },
       { icon: Table2, label: t("Insert table"), active: state.table, disabled: state.table, run: () => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
     ],
@@ -106,6 +108,18 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
           </span>
         ))}
       </div>
+      <input
+        ref={fileInput}
+        className="hidden"
+        type="file"
+        accept="image/png,image/jpeg,image/gif,image/webp"
+        aria-label={t("Upload image")}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) onUploadImage(file);
+          event.target.value = "";
+        }}
+      />
       {panel === "color" && <RichTextColors editor={editor} onClose={() => setPanel(null)} />}
       {panel === "link" && (
         <RichTextUrlForm
