@@ -1,8 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { useLoadEffect } from "@/lib/useLoadEffect";
 import { boardPath, moveInBoard, type Board } from "./tasks";
 import { useProjectOutlet } from "./useProjectOutlet";
+
+const pollMs = 10000;
 
 export function useBoard() {
   const { project, workspace } = useProjectOutlet();
@@ -21,6 +23,18 @@ export function useBoard() {
     setError,
     [path, attempt],
   );
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") reload();
+    };
+    const timer = window.setInterval(refresh, pollMs);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [reload]);
 
   async function persist(action: () => Promise<unknown>) {
     try {
