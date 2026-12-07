@@ -7,6 +7,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { priorities, type Priority } from "@/features/dashboard/priorities";
 import { useProjects } from "@/features/projects/ProjectsContext";
 import { AddInline } from "@/features/projects/components/tasks/AddInline";
+import { TaskAttachments } from "@/features/projects/components/tasks/TaskAttachments";
 import { TaskChecklistCard } from "@/features/projects/components/tasks/TaskChecklistCard";
 import { TaskComments } from "@/features/projects/components/tasks/TaskComments";
 import { TaskDescription } from "@/features/projects/components/tasks/TaskDescription";
@@ -179,6 +180,7 @@ export function TaskDetailDialog({ taskId, board, path, onMove, onChanged, onClo
                   refresh();
                 }}
               />
+              <TaskAttachments attachments={detail.attachments} path={path} taskPath={taskPath} onChanged={refresh} />
               <TaskComments comments={detail.comments} activity={detail.activity} path={path} taskId={taskId} onChanged={refresh} />
             </div>
             <aside className="grid min-w-0 grid-cols-1 content-start gap-4">

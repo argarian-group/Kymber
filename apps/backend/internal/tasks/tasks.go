@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -47,12 +48,13 @@ type TaskUser struct {
 
 type TaskDetail struct {
 	Task
-	Description string          `json:"description"`
-	Checklists  []TaskChecklist `json:"checklists"`
-	Comments    []TaskComment   `json:"comments"`
-	Activity    []TaskActivity  `json:"activity"`
-	TimeEntries []TaskTimeEntry `json:"time_entries"`
-	DeployedAt  *time.Time      `json:"deployed_at"`
+	Description string           `json:"description"`
+	Checklists  []TaskChecklist  `json:"checklists"`
+	Attachments []TaskAttachment `json:"attachments"`
+	Comments    []TaskComment    `json:"comments"`
+	Activity    []TaskActivity   `json:"activity"`
+	TimeEntries []TaskTimeEntry  `json:"time_entries"`
+	DeployedAt  *time.Time       `json:"deployed_at"`
 }
 
 type taskCreatePayload struct {
@@ -241,6 +243,10 @@ func (h *Handler) writeTaskDetail(w http.ResponseWriter, r *http.Request, status
 	}
 	if detail.Checklists, err = h.loadChecklists(r.Context(), taskID); err != nil {
 		writeError(w, http.StatusInternalServerError, "could not read task checklists")
+		return
+	}
+	if detail.Attachments, err = h.loadAttachments(r.Context(), taskID); err != nil {
+		writeError(w, http.StatusInternalServerError, "could not read task files")
 		return
 	}
 	if detail.Comments, err = h.loadComments(r.Context(), taskID); err != nil {
@@ -498,13 +504,23 @@ func (h *Handler) moveTask(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) deleteTask(w http.ResponseWriter, r *http.Request) {
-	_, _, taskID, ok := h.authorizeTask(w, r, permissions.TasksDelete)
+	_, projectID, taskID, ok := h.authorizeTask(w, r, permissions.TasksDelete)
 	if !ok {
+		return
+	}
+	attachments, err := h.loadAttachments(r.Context(), taskID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not delete task")
 		return
 	}
 	if _, err := h.db.ExecContext(r.Context(), "DELETE FROM project_tasks WHERE id = ?", taskID); err != nil {
 		writeError(w, http.StatusInternalServerError, "could not delete task")
 		return
+	}
+	for _, attachment := range attachments {
+		if path, err := attachmentPath(projectID, attachment.ID); err == nil {
+			_ = os.Remove(path)
+		}
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
