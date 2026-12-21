@@ -87,6 +87,9 @@ func (t Template) ImageRef(version string) (string, error) {
 	return t.Image + ":" + version, nil
 }
 
+// KeptPreviousMessage ends the error of a failed deploy that left the previous container running.
+const KeptPreviousMessage = "The previous version is still running."
+
 func (t Template) ContainerName(name, serviceID string) string {
 	return fmt.Sprintf("%s-service-%s", name, serviceID)
 }
