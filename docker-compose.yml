@@ -26,6 +26,7 @@ services:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=kymber
+      - --serverstransport.forwardingtimeouts.dialtimeout=1s
       - --providers.http.endpoint=${TRAEFIK_CONFIG_URL:-http://backend:8080/internal/traefik/panel-domain}
       - --providers.http.headers.Authorization=Bearer ${TRAEFIK_CONFIG_TOKEN:-}
       - --providers.http.pollinterval=2s

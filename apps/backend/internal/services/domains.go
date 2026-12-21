@@ -71,6 +71,8 @@ func traefikRouteLabels(serviceID string, routes []serviceRoute) []string {
 		"traefik.enable=true",
 		"traefik.docker.network=kymber",
 		"traefik.http.middlewares." + name + "-https.redirectscheme.scheme=https",
+		// Retries only when the connection fails: a deploy may have just retired that container.
+		"traefik.http.middlewares." + name + "-retry.retry.attempts=10",
 	}
 	declared := map[int]bool{}
 	for i, route := range routes {
@@ -85,6 +87,7 @@ func traefikRouteLabels(serviceID string, routes []serviceRoute) []string {
 			"traefik.http.routers."+router+".rule="+host,
 			"traefik.http.routers."+router+".entrypoints=websecure",
 			"traefik.http.routers."+router+".tls.certresolver=letsencrypt",
+			"traefik.http.routers."+router+".middlewares="+name+"-retry",
 			"traefik.http.routers."+router+".service="+backend,
 		)
 		if !declared[route.Port] {

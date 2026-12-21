@@ -646,7 +646,9 @@ func (h *Handler) sshDockerCommand(s databaseService, t templates.Template, imag
 	if s.Image == "docker.io/kymber/build-artifacts" {
 		imageLookup = "docker image inspect " + quote(image) + " >/dev/null 2>&1 || { echo 'Imported build artifact is missing locally.' >&2; exit 1; }; "
 	}
-	command := "set -eu; n=" + quote(name) + "; f=$(mktemp); trap 'rm -f \"$f\"' EXIT; " + portCheck + env.String() + prepare + imageLookup + "docker network inspect " + quote("kymber-workspace-"+s.WorkspaceID) + " >/dev/null 2>&1 || docker network create --label kymber.managed=true " + quote("kymber-workspace-"+s.WorkspaceID) + " >/dev/null; docker rm -f \"$n\" >/dev/null 2>&1 || true; docker run --pull=never -d --name \"$n\" --restart unless-stopped --network " + quote("kymber-workspace-"+s.WorkspaceID) + " --network-alias " + quote(t.InternalHost(s.ID)) + " --label kymber.managed=true --label " + quote("kymber.service="+s.ID)
+	swap := canSwapDeploy(t, storages, ports)
+	container, replace := `c="$n"`, `docker rm -f "$c" >/dev/null 2>&1 || true; `
+	var routeLabels []string
 	if s.Domain != "" {
 		routes := parseServiceRoutes(s.Domain, t.Port)
 		for _, route := range routes {
@@ -657,10 +659,20 @@ func (h *Handler) sshDockerCommand(s databaseService, t templates.Template, imag
 				return "", fmt.Errorf("invalid public domain")
 			}
 		}
-		for _, label := range traefikRouteLabels(s.ID, routes) {
-			command += " --label " + quote(label)
-		}
-		command = strings.Replace(command, "; docker rm -f", "; docker network inspect kymber >/dev/null 2>&1 || { echo 'Traefik network kymber is missing; start the Kymber proxy first' >&2; exit 1; }; docker rm -f", 1)
+		routeLabels = traefikRouteLabels(s.ID, routes)
+	}
+	if swap {
+		container, replace = `c="$n-next"`, swapPrepareCommand(routesFingerprint(routeLabels))
+	}
+	if s.Domain != "" {
+		replace = "docker network inspect kymber >/dev/null 2>&1 || { echo 'Traefik network kymber is missing; start the Kymber proxy first' >&2; exit 1; }; " + replace
+	}
+	command := "set -eu; n=" + quote(name) + "; " + container + `; kept=''; fail() { docker rm -f "$c" >/dev/null 2>&1 || true; echo "$1$kept" >&2; exit 1; }; f=$(mktemp); trap 'rm -f "$f"' EXIT; ` + portCheck + env.String() + prepare + imageLookup + "docker network inspect " + quote("kymber-workspace-"+s.WorkspaceID) + " >/dev/null 2>&1 || docker network create --label kymber.managed=true " + quote("kymber-workspace-"+s.WorkspaceID) + " >/dev/null; " + replace + "docker create --pull=never --name \"$c\" --restart unless-stopped --network " + quote("kymber-workspace-"+s.WorkspaceID) + " --network-alias " + quote(t.InternalHost(s.ID)) + " --label kymber.managed=true --label " + quote("kymber.service="+s.ID)
+	for _, label := range routeLabels {
+		command += " --label " + quote(label)
+	}
+	if swap && s.Domain != "" {
+		command += " --label " + quote("kymber.routes="+routesFingerprint(routeLabels))
 	}
 	if t.DataPath != "" {
 		command += " --volume " + quote(t.VolumeName(s.ID)+":"+t.DataPath)
@@ -673,10 +685,14 @@ func (h *Handler) sshDockerCommand(s databaseService, t templates.Template, imag
 		command += " " + quote(arg)
 	}
 	if s.Domain != "" {
-		command += "; docker network connect kymber \"$n\""
+		command += `; docker network connect kymber "$c"`
 	}
+	command += `; docker start "$c" >/dev/null || fail 'Container could not start.'`
 	if t.HealthCmd != "" {
-		command += "; i=0; while test \"$i\" -lt 90; do state=$(docker inspect --format '{{.State.Health.Status}}' \"$n\"); if test \"$state\" = healthy; then break; fi; if test \"$state\" = unhealthy; then docker rm -f \"$n\" >/dev/null 2>&1 || true; echo 'Container health check failed.' >&2; exit 1; fi; i=$((i+1)); sleep 2; done; test \"$(docker inspect --format '{{.State.Health.Status}}' \"$n\")\" = healthy || { docker rm -f \"$n\" >/dev/null 2>&1 || true; echo 'Container did not become healthy within 3 minutes.' >&2; exit 1; }"
+		command += `; i=0; while test "$i" -lt 90; do state=$(docker inspect --format '{{.State.Health.Status}}' "$c"); if test "$state" = healthy; then break; fi; if test "$state" = unhealthy; then fail 'Container health check failed.'; fi; i=$((i+1)); sleep 2; done; test "$(docker inspect --format '{{.State.Health.Status}}' "$c")" = healthy || fail 'Container did not become healthy within 3 minutes.'`
+	}
+	if swap {
+		command += swapFinishCommand(t.HealthCmd)
 	}
 	return command, nil
 }
